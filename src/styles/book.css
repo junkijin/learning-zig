@@ -26,17 +26,29 @@
   --leading: 1.8;
 
   /*
-   * 여백의 단위
+   * 여백
    *
-   * 눈에 보이는 간격은 margin에 줄간의 빈틈을 더한 것이다. 그래서 본문에서 실제로
-   * 보이는 줄 사이(약 14px)를 단위로 삼고, 모든 여백을 보이는 간격 기준으로 정한다.
+   * 눈에 보이는 간격은 margin에 줄간의 빈틈을 더한 것이다. 그래서 아래 값은 모두 글자와
+   * 글자 사이에 실제로 보이는 간격으로 적고, 쓰는 곳에서 줄간의 빈틈을 뺀다.
    *
-   *   줄 사이 1 · 소제목과 본문 1.5 · 문단 사이 2.5 · 장 제목과 본문 4 · section 사이 6.5
+   * 제목 위아래 간격만 따로 실험한 연구는 없다 (Dyson, Legible Typography). 그래서
+   * 다음 근거를 함께 썼다.
    *
-   * 앞의 두 단계를 더하면 다음 단계가 되어, 단계마다 약 1.6배씩 벌어진다.
+   * 문단      사이를 띄우면 띄우지 않은 것보다 빨리 훑을 수 있었고 (Hartley 외, 1978),
+   *           USWDS는 1~1.5em을 권한다. margin을 1.5em으로 한다.
+   * 제목      KRDS의 PC·모바일 간격을 글자 높이 기준으로 환산했다.
+   * section   넓은 화면은 KRDS(80px)를 환산했다. 좁은 화면에서는 KRDS(40px)를 쓰면 문단
+   *           간격과 구분되지 않아, 절 사이를 두 줄 띄우는 Hartley(1978)의 비율을 쓴다.
+   *
+   * 제목 위는 아래의 약 3배다. 근접성 법칙(Kubovy 외, 1998)으로 계산하면 2배만 넘어도
+   * 제목이 아래 본문과 한 묶음으로 보인다.
    */
   --glyph: 0.95; /* D2Coding 글자의 높이(em) */
-  --gap: calc((var(--leading) - var(--glyph)) * 1rem);
+  --gap: calc((var(--leading) - var(--glyph)) * 1rem); /* 본문 줄 사이의 빈틈 */
+  --after-h1: 2rem;
+  --after-h2: 1.42rem;
+  --between-sections: 4.45rem;
+  --between-regions: 2.5rem; /* KRDS의 본문-바닥글 간격 */
 
   --measure: 42.5rem; /* 본문 폭. 코드가 81칸 들어간다 */
   --nav: 13rem;
@@ -72,7 +84,7 @@ body {
     'footer';
   grid-template-columns: minmax(0, var(--measure));
   justify-content: center;
-  gap: calc(var(--gap) * 3.5) 4rem;
+  gap: var(--between-regions) 4rem;
   margin: 0;
   padding: 1.5rem 1.25rem 4rem;
   background: var(--paper);
@@ -107,6 +119,13 @@ footer {
 }
 
 @media (min-width: 62rem) {
+  :root {
+    --after-h1: 2.5rem;
+    --after-h2: 1.95rem;
+    --between-sections: 5.7rem;
+    --between-regions: 4rem;
+  }
+
   body {
     padding-block: 4rem 6rem;
   }
@@ -134,12 +153,11 @@ footer {
  * section 안에서는 모든 block이 위에서 아래로 쌓이고, 간격은 각 block의 아래쪽
  * margin이 만든다. section 사이의 간격은 section의 margin이 맡는다.
  *
- * margin 값에는 본문 줄간의 빈틈(위아래로 --gap의 절반씩)이 이미 빠져 있다. 제목은
- * 줄간이 본문과 달라서, 자기 줄간의 빈틈(--half)만큼 음수 margin으로 상쇄한다.
+ * 본문은 줄 위아래에 --gap의 절반씩, 제목은 --half만큼 빈틈이 있으므로 그만큼 뺀다.
  */
 
 header {
-  margin-bottom: calc(var(--gap) * 3.5);
+  margin-bottom: calc(var(--after-h1) - var(--gap) / 2);
 }
 
 /* 이웃한 section과 margin이 겹쳐 사라지지 않게 한다 */
@@ -148,11 +166,11 @@ section {
 }
 
 section + section {
-  margin-top: calc(var(--gap) * 6);
+  margin-top: calc(var(--between-sections) - var(--gap) / 2);
 }
 
 section > * {
-  margin: 0 0 calc(var(--gap) * 1.5);
+  margin: 0 0 1.5rem;
 }
 
 section > :last-child {
@@ -184,7 +202,7 @@ h1 {
 section > h2 {
   --line: 1.35;
 
-  margin: calc(var(--half) * -1) 0 calc(var(--gap) - var(--half));
+  margin: calc(var(--half) * -1) 0 calc(var(--after-h2) - var(--gap) / 2 - var(--half));
   font-size: 1.375rem;
 }
 
@@ -204,12 +222,12 @@ section > ol > li::marker {
 
 /* 구분선은 section 사이의 한가운데에 놓인다 */
 section:has(> hr:first-child) {
-  margin-top: calc(var(--gap) * 2.75);
+  margin-top: calc((var(--between-sections) - var(--gap)) / 2);
 }
 
 section > hr {
   width: 4rem;
-  margin-bottom: calc(var(--gap) * 2.75);
+  margin-bottom: calc((var(--between-sections) - var(--gap)) / 2);
   border: 0;
   border-top: 1px solid var(--ink-soft);
 }
