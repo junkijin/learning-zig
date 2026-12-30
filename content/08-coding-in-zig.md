@@ -112,10 +112,10 @@ const std = @import("std");
 const builtin = @import("builtin");
 
 pub fn main(init: std.process.Init) !void {
-  // `std.process.Init` 매개변수는 6장에서 잠깐 보았습니다. "juicy main"이라고 하며
-  // Zig 0.16에 추가됐습니다. 꼭 써야 하는 것은 아니지만, 대부분의 프로그램에
-  // 필요한 상투적인 설정 코드를 줄여 줍니다. 여기서는 기본 `io` 인스턴스를
-  // 얻으려고 썼습니다(쓰는 김에 할당자도 얻습니다).
+  // `std.process.Init` 매개변수는 6장에서 잠깐 보았습니다. "juicy main"이라고
+  // 하며 Zig 0.16에 추가됐습니다. 꼭 써야 하는 것은 아니지만, 대부분의
+  // 프로그램에 필요한 상투적인 설정 코드를 줄여 줍니다. 여기서는 기본 `io`
+  // 인스턴스를 얻으려고 썼습니다(쓰는 김에 할당자도 얻습니다).
   // `Io`는 이 튜토리얼에서 다루지 않습니다.
   const io = init.io;
   const allocator = init.gpa;

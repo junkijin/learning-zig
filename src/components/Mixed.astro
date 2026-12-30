@@ -1,0 +1,9 @@
+---
+import { splitLatin } from '../latin-runs.mjs';
+
+interface Props {
+  text: string;
+}
+---
+
+{splitLatin(Astro.props.text).map(({ latin, text }) => (latin ? <span class="latin">{text}</span> : text))}

@@ -7,6 +7,15 @@
   unicode-range: U+3131-318E, U+AC00-D7A3;
 }
 
+/* 코드 안의 한글용. 14px로는 아래 --small의 하한에 못 미쳐 15.4px로 키운다 */
+@font-face {
+  font-family: 'D2Coding Code';
+  font-display: swap;
+  size-adjust: 110%;
+  src: url('@fontsource/d2coding/files/d2coding-korean-400-normal.woff2') format('woff2');
+  unicode-range: U+3131-318E, U+AC00-D7A3;
+}
+
 :root {
   color-scheme: light;
 
@@ -19,14 +28,31 @@
   --ink-soft: #665c54; /* fg3 */
   --accent: #d65d0e; /* orange */
 
-  --measure: 42rem;
+  /*
+   * 한글 본문 수치의 근거
+   *
+   * 글자 크기  읽기 속도가 최대가 되는 최소 크기는 청년 0.41°, 노인 0.52°
+   *            (김선경·이혜원, 2015). 50cm 거리의 0.41°는 D2Coding으로 약 15.3px이다.
+   * 자간       표준 간격의 0.75배까지는 읽기 속도가 유지되고 그보다 좁으면 떨어진다
+   *            (이혜원 외, 2019). D2Coding의 글자 사이 빈틈 0.193em에서는 -0.048em까지다.
+   * 행간       156·180·190% 중 180%가 가장 잘 읽혔다 (한국외대 석사 논문, 2022).
+   *            KRDS와 WCAG 1.4.8의 최솟값은 150%이다.
+   * 글줄 길이  WCAG 1.4.8은 한중일 글자를 40자 이하로 권하고, 10·30·50자 비교에서는
+   *            50자가 가장 빨랐다 (신종현·박민용, 2003). 33rem이면 대개 40자, 최대 47자다.
+   */
+  --small: 0.97rem;
+  --tracking: -0.04em;
+  --leading: 1.8;
+  --line: 33rem;
+
+  --measure: 42rem; /* 코드 블록까지 포함한 폭 */
   --nav: 13rem;
-  --note: 14rem;
+  --note: 16rem;
   --note-gap: 2.5rem;
 
   /* 영문은 IBM Plex, 한글은 D2Coding. Plex에 한글이 없어서 순서만으로 나뉜다 */
   --text-font: 'IBM Plex Sans', 'D2Coding', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --code-font: 'IBM Plex Mono', 'D2Coding', ui-monospace, Menlo, Consolas, monospace;
+  --code-font: 'IBM Plex Mono', 'D2Coding Code', ui-monospace, Menlo, Consolas, monospace;
 }
 
 *,
@@ -45,8 +71,9 @@ body {
   padding: 1.5rem 1.25rem 4rem;
   background: var(--paper);
   color: var(--ink);
-  font: 400 1rem/1.85 var(--text-font);
-  letter-spacing: -0.01em; /* D2Coding 한글은 자간이 넓다 */
+  font: 400 1rem / var(--leading) var(--text-font);
+  letter-spacing: var(--tracking);
+  word-spacing: 0.04em; /* 좁힌 자간이 어절 사이까지 좁히지 않게 되돌린다 */
   word-break: keep-all;
   overflow-wrap: break-word;
 }
@@ -66,25 +93,35 @@ article {
 h1,
 h2 {
   line-height: 1.35;
+  letter-spacing: var(--tracking);
   text-wrap: balance;
 }
 
 h1 {
   margin: 0 0 2rem;
   font-size: 2.125rem;
-  letter-spacing: -0.03em;
 }
 
 h2 {
   margin: 4rem 0 1rem;
   font-size: 1.375rem;
-  letter-spacing: -0.02em;
 }
 
 p,
 pre,
 article > ol {
-  margin: 0 0 1.35rem;
+  margin: 0 0 1.5rem;
+}
+
+/* 자간과 어절 간격 조정은 한글에만 쓴다. src/latin-runs.mjs가 구간을 나눈다 */
+.latin {
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+
+article > :is(p, ol),
+footer {
+  max-width: var(--line);
 }
 
 a {
@@ -125,6 +162,7 @@ hr {
 code {
   font-family: var(--code-font);
   letter-spacing: 0;
+  word-spacing: 0;
 }
 
 :not(pre) > code {
@@ -154,12 +192,12 @@ pre[data-language='text'] code {
 /* 곁가지 이야기: 좁은 화면에서는 본문 사이에, 넓은 화면에서는 여백에 놓는다 */
 
 blockquote {
-  margin: 0 0 1.35rem;
+  max-width: var(--line);
+  margin: 0 0 1.5rem;
   padding: 0.9rem 0;
   border-block: 1px solid var(--rule);
   color: var(--ink-soft);
-  font-size: 0.9375rem;
-  line-height: 1.75;
+  font-size: var(--small);
 }
 
 blockquote p {
@@ -207,7 +245,7 @@ nav a {
   margin-left: auto;
 }
 
-.turn span {
+.turn a > span:first-child {
   margin-right: 0.35rem;
   color: var(--ink-soft);
   font-weight: 400;
@@ -216,8 +254,7 @@ nav a {
 footer {
   margin-top: 2.5rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.75;
+  font-size: var(--small);
 }
 
 footer p {
@@ -259,6 +296,7 @@ footer p {
   }
 
   .cover main {
+    max-width: var(--line);
     margin-inline: auto;
   }
 
@@ -269,7 +307,7 @@ footer p {
     max-height: calc(100vh - 5rem);
     margin: 0;
     overflow-y: auto;
-    font-size: 0.9375rem;
+    font-size: var(--small);
     line-height: 1.6;
   }
 
@@ -297,7 +335,6 @@ footer p {
     margin: 0.35rem 0 0.9rem;
     padding-left: 0.9rem;
     border-left: 1px solid var(--rule);
-    font-size: 0.875rem;
   }
 
   .contents ul a {
@@ -322,8 +359,6 @@ footer p {
     margin: 0.35rem calc(-1 * (var(--note) + var(--note-gap))) 1.5rem 0;
     padding: 0.6rem 0 0;
     border-bottom: 0;
-    font-size: 0.84375rem;
-    line-height: 1.7;
   }
 
   /* 절 끝에 있는 곁글은 다음 절이 아니라 앞 문단 옆에 놓는다 */

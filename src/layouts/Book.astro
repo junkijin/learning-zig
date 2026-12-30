@@ -7,6 +7,7 @@ import '@fontsource/d2coding/korean-400.css';
 import '@fontsource/d2coding/korean-700.css';
 import '../styles/book.css';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Mixed from '../components/Mixed.astro';
 
 interface Props {
   entry: CollectionEntry<'book'>;
@@ -43,23 +44,23 @@ const pageTitle = isCover ? cover.data.title : `${entry.data.title} - ${cover.da
     {
       !isCover && (
         <nav class="contents" aria-label="목차">
-          <a class="book-title" href={base}>{cover.data.title}</a>
+          <a class="book-title" href={base}><Mixed text={cover.data.title} /></a>
           <ol>
             {chapters.map((chapter) => (
               <li>
                 {chapter.id === entry.id ? (
                   <>
-                    <a href={`${base}${chapter.id}/`} aria-current="page">{chapter.data.title}</a>
+                    <a href={`${base}${chapter.id}/`} aria-current="page"><Mixed text={chapter.data.title} /></a>
                     {sections.length > 0 && (
                       <ul>
                         {sections.map(({ slug, text }) => (
-                          <li><a href={`#${slug}`}>{text}</a></li>
+                          <li><a href={`#${slug}`}><Mixed {text} /></a></li>
                         ))}
                       </ul>
                     )}
                   </>
                 ) : (
-                  <a href={`${base}${chapter.id}/`}>{chapter.data.title}</a>
+                  <a href={`${base}${chapter.id}/`}><Mixed text={chapter.data.title} /></a>
                 )}
               </li>
             ))}
@@ -70,31 +71,36 @@ const pageTitle = isCover ? cover.data.title : `${entry.data.title} - ${cover.da
 
     <main>
       <article>
-        <h1>{entry.data.title}</h1>
-        {isCover && <p class="byline">{entry.data.description}</p>}
+        <h1><Mixed text={entry.data.title} /></h1>
+        {isCover && <p class="byline"><Mixed text={entry.data.description ?? ''} /></p>}
         <Content />
       </article>
 
       {
         !isCover && (
           <nav class="turn" aria-label="이전 장과 다음 장">
-            {previous && <a rel="prev" href={`${base}${previous.id}/`}><span>이전</span> {previous.data.title}</a>}
-            {next && <a rel="next" href={`${base}${next.id}/`}><span>다음</span> {next.data.title}</a>}
+            {previous && <a rel="prev" href={`${base}${previous.id}/`}><span>이전</span> <Mixed text={previous.data.title} /></a>}
+            {next && <a rel="next" href={`${base}${next.id}/`}><span>다음</span> <Mixed text={next.data.title} /></a>}
           </nav>
         )
       }
 
       <footer>
         <p>
-          이 시리즈는 2023년에 쓰였고, 원문은 대체로 Zig 0.16에 맞춰 관리되고 있습니다. 이 번역은 내용을 Zig 0.17에 맞게 고쳤으며, 고친 부분은 원저자가 확인한 내용이 아닙니다.
+          <Mixed
+            text="이 시리즈는 2023년에 쓰였고, 원문은 대체로 Zig 0.16에 맞춰 관리되고 있습니다. 이 번역은 내용을 Zig 0.17에 맞게 고쳤으며, 고친 부분은 원저자가 확인한 내용이 아닙니다."
+          />
         </p>
         <p>
-          <a href={entry.data.source}>원문</a>은 Karl Seguin이 썼습니다. 원문과 이 번역은 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko">CC BY-NC-SA 4.0</a>을 따릅니다.
+          <a href={entry.data.source}>원문</a><Mixed text="은 Karl Seguin이 썼습니다. 원문과 이 번역은 " /><a
+            class="latin"
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko">CC BY-NC-SA 4.0</a
+          >을 따릅니다.
         </p>
         {
           isCover && (
             <p>
-              글꼴은 <a href={`${base}licenses/ibm-plex.txt`}>IBM Plex</a>와 <a href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 SIL Open Font License 1.1을 따릅니다.
+              글꼴은 <a class="latin" href={`${base}licenses/ibm-plex.txt`}>IBM Plex</a>와 <a class="latin" href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 <Mixed text="SIL Open Font License 1.1을 따릅니다." />
             </p>
           )
         }
