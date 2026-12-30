@@ -12,6 +12,9 @@ export default defineConfig({
   trailingSlash: 'always',
   markdown: {
     processor: satteri({ mdastPlugins: [contentLinks(base), latinRuns(), sections()] }),
-    shikiConfig: { theme: 'gruvbox-light-hard' },
+    shikiConfig: {
+      themes: { light: 'gruvbox-light-hard', dark: 'gruvbox-dark-hard' },
+      defaultColor: false, // 색은 변수로만 내보내고 book.css가 고른다
+    },
   },
 });

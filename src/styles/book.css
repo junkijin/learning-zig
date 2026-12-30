@@ -1,14 +1,14 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  /* Gruvbox light */
-  --paper: #fbf1c7; /* bg0 */
-  --code-paper: #f9f5d7; /* bg0_h */
-  --hover: #ebdbb2; /* bg1 */
-  --rule: #d5c4a1; /* bg2 */
-  --ink: #3c3836; /* fg1 */
-  --ink-soft: #665c54; /* fg3 */
-  --accent: #d65d0e; /* orange */
+  /* Gruvbox light와 dark. 브라우저 설정을 따른다 */
+  --paper: light-dark(#fbf1c7, #282828); /* bg0 */
+  --code-paper: light-dark(#f9f5d7, #1d2021); /* bg0_h */
+  --hover: light-dark(#ebdbb2, #3c3836); /* bg1 */
+  --rule: light-dark(#d5c4a1, #504945); /* bg2 */
+  --ink: light-dark(#3c3836, #ebdbb2); /* fg1 */
+  --ink-soft: light-dark(#665c54, #bdae93); /* fg3 */
+  --accent: light-dark(#d65d0e, #fe8019); /* orange */
 
   /*
    * 한글 본문 수치의 근거
@@ -189,6 +189,17 @@ pre {
   overflow-x: auto;
   line-height: 1.6;
   tab-size: 2em; /* 4칸. 공백 글리프가 두 서브셋에 나뉘어 있어 숫자로 쓰면 어긋난다 */
+}
+
+/* 코드 색. 색값은 Shiki가 테마에서 뽑아 변수로 넣어 준다 */
+.astro-code {
+  background: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+}
+
+.astro-code,
+.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  font-style: var(--shiki-light-font-style, inherit);
 }
 
 /* 메모리 그림은 세로선이 이어져 보여야 한다 */
