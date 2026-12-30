@@ -69,40 +69,42 @@ const pageTitle = isCover ? cover.data.title : `${entry.data.title} - ${cover.da
 
     <main>
       <article>
-        <h1><Mixed text={entry.data.title} /></h1>
-        {isCover && <p class="byline"><Mixed text={entry.data.description ?? ''} /></p>}
+        <header>
+          <h1><Mixed text={entry.data.title} /></h1>
+          {isCover && <p class="byline"><Mixed text={entry.data.description ?? ''} /></p>}
+        </header>
         <Content />
       </article>
+    </main>
 
+    {
+      !isCover && (
+        <nav class="turn" aria-label="이전 장과 다음 장">
+          {previous && <a rel="prev" href={`${base}${previous.id}/`}><span>이전</span> <Mixed text={previous.data.title} /></a>}
+          {next && <a rel="next" href={`${base}${next.id}/`}><span>다음</span> <Mixed text={next.data.title} /></a>}
+        </nav>
+      )
+    }
+
+    <footer>
+      <p>
+        <Mixed
+          text="이 series는 2023년에 쓰였고, 원문은 대체로 Zig 0.16에 맞춰 관리되고 있습니다. 이 번역은 내용을 Zig 0.17에 맞게 고쳤으며, 고친 부분은 원저자가 확인한 내용이 아닙니다."
+        />
+      </p>
+      <p>
+        <a href={entry.data.source}>원문</a><Mixed text="은 Karl Seguin이 썼습니다. 원문과 이 번역은 " /><a
+          class="latin"
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko">CC BY-NC-SA 4.0</a
+        >을 따릅니다.
+      </p>
       {
-        !isCover && (
-          <nav class="turn" aria-label="이전 장과 다음 장">
-            {previous && <a rel="prev" href={`${base}${previous.id}/`}><span>이전</span> <Mixed text={previous.data.title} /></a>}
-            {next && <a rel="next" href={`${base}${next.id}/`}><span>다음</span> <Mixed text={next.data.title} /></a>}
-          </nav>
+        isCover && (
+          <p>
+            글꼴은 <a class="latin" href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 <Mixed text="SIL Open Font License 1.1을 따릅니다." />
+          </p>
         )
       }
-
-      <footer>
-        <p>
-          <Mixed
-            text="이 series는 2023년에 쓰였고, 원문은 대체로 Zig 0.16에 맞춰 관리되고 있습니다. 이 번역은 내용을 Zig 0.17에 맞게 고쳤으며, 고친 부분은 원저자가 확인한 내용이 아닙니다."
-          />
-        </p>
-        <p>
-          <a href={entry.data.source}>원문</a><Mixed text="은 Karl Seguin이 썼습니다. 원문과 이 번역은 " /><a
-            class="latin"
-            href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko">CC BY-NC-SA 4.0</a
-          >을 따릅니다.
-        </p>
-        {
-          isCover && (
-            <p>
-              글꼴은 <a class="latin" href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 <Mixed text="SIL Open Font License 1.1을 따릅니다." />
-            </p>
-          )
-        }
-      </footer>
-    </main>
+    </footer>
   </body>
 </html>

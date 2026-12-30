@@ -43,7 +43,23 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/*
+ * 레이아웃
+ *
+ * 페이지의 영역(목차, 본문, 장 넘김, 바닥글)은 body의 grid가 배치하고, 영역 사이의
+ * 간격도 gap으로만 준다. 영역 안의 내용은 아래의 문서 흐름을 따른다.
+ */
+
 body {
+  display: grid;
+  grid-template-areas:
+    'contents'
+    'main'
+    'turn'
+    'footer';
+  grid-template-columns: minmax(0, var(--measure));
+  justify-content: center;
+  gap: 3rem 4rem;
   margin: 0;
   padding: 1.5rem 1.25rem 4rem;
   background: var(--paper);
@@ -55,13 +71,72 @@ body {
   overflow-wrap: break-word;
 }
 
-main {
-  max-width: var(--measure);
-  min-width: 0;
-  margin-inline: auto;
+.cover {
+  grid-template-areas:
+    'main'
+    'footer';
 }
 
-/* 본문 */
+.contents {
+  grid-area: contents;
+}
+
+main {
+  grid-area: main;
+}
+
+.turn {
+  grid-area: turn;
+}
+
+footer {
+  grid-area: footer;
+}
+
+@media (min-width: 62rem) {
+  body {
+    padding-block: 4rem 6rem;
+  }
+
+  body:not(.cover) {
+    grid-template-areas:
+      'contents main'
+      'contents turn'
+      'contents footer';
+    grid-template-columns: var(--nav) minmax(0, var(--measure));
+  }
+
+  .contents {
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+  }
+}
+
+/*
+ * 문서 흐름
+ *
+ * section 안에서는 모든 block이 위에서 아래로 쌓이고, 간격은 각 block의 아래쪽
+ * margin이 만든다. section 사이의 간격은 section의 margin이 맡는다.
+ */
+
+header {
+  margin-bottom: 2rem;
+}
+
+section + section {
+  margin-top: 4rem;
+}
+
+section > * {
+  margin: 0 0 1.5rem;
+}
+
+section > :last-child {
+  margin-bottom: 0;
+}
 
 h1,
 h2 {
@@ -72,19 +147,69 @@ h2 {
 }
 
 h1 {
-  margin: 0 0 2rem;
+  margin: 0;
   font-size: 2.125rem;
 }
 
-h2 {
-  margin: 4rem 0 1rem;
+section > h2 {
+  margin-bottom: 1rem;
   font-size: 1.375rem;
 }
 
-p,
+section > ol {
+  padding-left: 1.75rem;
+}
+
+section > ol > li::marker {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+section > hr {
+  width: 4rem;
+  margin-bottom: 3rem;
+  border: 0;
+  border-top: 1px solid var(--ink-soft);
+}
+
+/* 곁가지 이야기 */
+blockquote {
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: var(--small);
+}
+
+blockquote > p {
+  margin: 0;
+}
+
+pre {
+  padding: 1rem;
+  overflow-x: auto;
+  line-height: 1.6;
+  tab-size: 2em; /* 4칸. 공백 글리프가 두 서브셋에 나뉘어 있어 숫자로 쓰면 어긋난다 */
+}
+
+/* 메모리 그림은 세로선이 이어져 보여야 한다 */
+pre[data-language='text'] {
+  line-height: 1.35;
+}
+
+/* 글자 */
+
 pre,
-article > ol {
-  margin: 0 0 1.5rem;
+code {
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.25em;
+  background: var(--code-paper);
+  overflow-wrap: anywhere;
 }
 
 /* 자간과 어절 간격 조정은 한글에만 쓴다. src/latin-runs.mjs가 구간을 나눈다 */
@@ -105,189 +230,44 @@ a:hover {
   background: var(--hover);
 }
 
+nav a {
+  text-decoration: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-article > ol {
-  padding-left: 1.75rem;
-}
-
-article > ol > li::marker {
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-hr {
-  width: 4rem;
-  margin: 3rem 0;
-  border: 0;
-  border-top: 1px solid var(--ink-soft);
-}
-
-/* 코드 */
-
-pre,
-code {
-  font-family: inherit;
-  font-size: inherit;
-  letter-spacing: 0;
-  word-spacing: 0;
-}
-
-:not(pre) > code {
-  padding: 0.1em 0.25em;
-  background: var(--code-paper);
-  overflow-wrap: anywhere;
-}
-
-pre {
-  padding: 1rem;
-  overflow-x: auto;
-  line-height: 1.6;
-  tab-size: 2em; /* 4칸. 공백 글리프가 두 서브셋에 나뉘어 있어 숫자로 쓰면 어긋난다 */
-}
-
-/* 메모리 그림은 세로선이 이어져 보여야 한다 */
-pre[data-language='text'] {
-  line-height: 1.35;
-}
-
-/* 곁가지 이야기 */
-
-blockquote {
-  margin: 0 0 1.5rem;
-  padding: 0.9rem 0;
-  border-block: 1px solid var(--rule);
-  color: var(--ink-soft);
-  font-size: var(--small);
-}
-
-blockquote p {
-  margin: 0;
-}
-
-/* 목차와 장 넘김 */
-
-nav a {
-  text-decoration: none;
-}
-
-.contents {
-  max-width: var(--measure);
-  margin: 0 auto 2.5rem;
-}
+/* 목차: 좁은 화면에서는 책 제목만 보인다 */
 
 .book-title {
   font-weight: 700;
-}
-
-.contents ol,
-.contents ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .contents > ol {
   display: none;
 }
 
-.turn {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  margin-top: 4rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--ink);
-  font-weight: 700;
-}
-
-.turn [rel='next'] {
-  margin-left: auto;
-}
-
-.turn a > span:first-child {
-  margin-right: 0.35rem;
-  color: var(--ink-soft);
-  font-weight: 400;
-}
-
-footer {
-  margin-top: 2.5rem;
-  color: var(--ink-soft);
-  font-size: var(--small);
-}
-
-footer p {
-  margin-bottom: 0.5rem;
-}
-
-/* 표지 */
-
-.cover h1 {
-  margin-bottom: 0.25rem;
-  font-size: 2.75rem;
-}
-
-.byline {
-  margin-bottom: 2.5rem;
-  color: var(--ink-soft);
-}
-
-.cover footer {
-  margin-top: 4rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-}
-
 @media (min-width: 62rem) {
-  body {
-    padding-block: 4rem 6rem;
-  }
-
-  body:not(.cover) {
-    display: grid;
-    grid-template-columns: var(--nav) minmax(0, var(--measure));
-    justify-content: center;
-    column-gap: 4rem;
-  }
-
-  main {
-    margin-inline: 0;
-  }
-
-  .cover main {
-    margin-inline: auto;
-  }
-
   .contents {
-    position: sticky;
-    top: 4rem;
-    align-self: start;
-    max-height: calc(100vh - 5rem);
-    margin: 0;
-    overflow-y: auto;
     font-size: var(--small);
     line-height: 1.6;
   }
 
   .contents > ol {
     display: block;
-    margin-top: 1.25rem;
+    margin: 1.25rem 0 0;
     padding-left: 1.25rem;
-    list-style: decimal;
+  }
+
+  .contents > ol > li {
+    margin-bottom: 0.4rem;
   }
 
   .contents > ol > li::marker {
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
-  }
-
-  .contents > ol > li {
-    margin-bottom: 0.4rem;
   }
 
   .contents [aria-current] {
@@ -298,13 +278,70 @@ footer p {
     margin: 0.35rem 0 0.9rem;
     padding-left: 0.9rem;
     border-left: 1px solid var(--rule);
-  }
-
-  .contents ul a {
-    color: var(--ink-soft);
+    list-style: none;
   }
 
   .contents ul li {
     margin-bottom: 0.2rem;
   }
+
+  .contents ul a {
+    color: var(--ink-soft);
+  }
+}
+
+/* 장 넘김 */
+
+.turn {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: start;
+  column-gap: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+
+.turn [rel='next'] {
+  grid-column: 2;
+  text-align: right;
+}
+
+.turn a > span:first-child {
+  margin-right: 0.35rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+/* 바닥글 */
+
+footer {
+  color: var(--ink-soft);
+  font-size: var(--small);
+}
+
+footer > p {
+  margin: 0;
+}
+
+footer > p + p {
+  margin-top: 0.5rem;
+}
+
+/* 표지 */
+
+.cover h1 {
+  margin-bottom: 0.25rem;
+  font-size: 2.75rem;
+}
+
+.byline {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.cover footer {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
 }
