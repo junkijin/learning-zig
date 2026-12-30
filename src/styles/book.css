@@ -25,6 +25,19 @@
   --word-gap: -0.16em; /* 0.5em인 공백을 자간과 합쳐 0.3em으로 줄인다 */
   --leading: 1.8;
 
+  /*
+   * 여백의 단위
+   *
+   * 눈에 보이는 간격은 margin에 줄간의 빈틈을 더한 것이다. 그래서 본문에서 실제로
+   * 보이는 줄 사이(약 14px)를 단위로 삼고, 모든 여백을 보이는 간격 기준으로 정한다.
+   *
+   *   줄 사이 1 · 소제목과 본문 1.5 · 문단 사이 2.5 · 장 제목과 본문 4 · section 사이 6.5
+   *
+   * 앞의 두 단계를 더하면 다음 단계가 되어, 단계마다 약 1.6배씩 벌어진다.
+   */
+  --glyph: 0.95; /* D2Coding 글자의 높이(em) */
+  --gap: calc((var(--leading) - var(--glyph)) * 1rem);
+
   --measure: 42.5rem; /* 본문 폭. 코드가 81칸 들어간다 */
   --nav: 13rem;
 
@@ -59,7 +72,7 @@ body {
     'footer';
   grid-template-columns: minmax(0, var(--measure));
   justify-content: center;
-  gap: 3rem 4rem;
+  gap: calc(var(--gap) * 3.5) 4rem;
   margin: 0;
   padding: 1.5rem 1.25rem 4rem;
   background: var(--paper);
@@ -120,40 +133,64 @@ footer {
  *
  * section 안에서는 모든 block이 위에서 아래로 쌓이고, 간격은 각 block의 아래쪽
  * margin이 만든다. section 사이의 간격은 section의 margin이 맡는다.
+ *
+ * margin 값에는 본문 줄간의 빈틈(위아래로 --gap의 절반씩)이 이미 빠져 있다. 제목은
+ * 줄간이 본문과 달라서, 자기 줄간의 빈틈(--half)만큼 음수 margin으로 상쇄한다.
  */
 
 header {
-  margin-bottom: 2rem;
+  margin-bottom: calc(var(--gap) * 3.5);
+}
+
+/* 이웃한 section과 margin이 겹쳐 사라지지 않게 한다 */
+section {
+  display: flow-root;
 }
 
 section + section {
-  margin-top: 4rem;
+  margin-top: calc(var(--gap) * 6);
 }
 
 section > * {
-  margin: 0 0 1.5rem;
+  margin: 0 0 calc(var(--gap) * 1.5);
 }
 
 section > :last-child {
   margin-bottom: 0;
 }
 
+/* 상자로 끝나면 글자 아래의 빈틈이 없으니 그만큼 채운다 */
+section > :is(pre, blockquote):last-child {
+  margin-bottom: calc(var(--gap) * 0.5);
+}
+
 h1,
 h2 {
-  line-height: 1.35;
+  --half: calc((var(--line) - var(--glyph)) * 0.5em);
+
+  line-height: var(--line);
   letter-spacing: var(--tracking);
   word-spacing: var(--word-gap);
   text-wrap: balance;
 }
 
 h1 {
-  margin: 0;
+  --line: 1.3;
+
+  margin: calc(var(--half) * -1) 0;
   font-size: 2.125rem;
 }
 
 section > h2 {
-  margin-bottom: 1rem;
+  --line: 1.35;
+
+  margin: calc(var(--half) * -1) 0 calc(var(--gap) - var(--half));
   font-size: 1.375rem;
+}
+
+/* 고정폭 영문은 크게 쓰면 자간이 벌어져 보인다 */
+:is(h1, h2) .latin {
+  letter-spacing: -0.02em;
 }
 
 section > ol {
@@ -165,16 +202,21 @@ section > ol > li::marker {
   font-variant-numeric: tabular-nums;
 }
 
+/* 구분선은 section 사이의 한가운데에 놓인다 */
+section:has(> hr:first-child) {
+  margin-top: calc(var(--gap) * 2.75);
+}
+
 section > hr {
   width: 4rem;
-  margin-bottom: 3rem;
+  margin-bottom: calc(var(--gap) * 2.75);
   border: 0;
   border-top: 1px solid var(--ink-soft);
 }
 
 /* 곁가지 이야기 */
 blockquote {
-  padding: 0.9rem 0;
+  padding: var(--gap) 0;
   border-block: 1px solid var(--rule);
   color: var(--ink-soft);
   font-size: var(--small);
@@ -185,7 +227,7 @@ blockquote > p {
 }
 
 pre {
-  padding: 1rem;
+  padding: 0.75rem 1rem; /* 줄간의 빈틈을 더하면 네 변이 같아 보인다 */
   border-radius: 0.375rem;
   overflow-x: auto;
   line-height: 1.6;
@@ -310,7 +352,7 @@ nav a {
   justify-content: space-between;
   align-items: start;
   column-gap: 2rem;
-  padding-top: 1.25rem;
+  padding-top: var(--gap);
   border-top: 1px solid var(--ink);
   font-weight: 700;
 }
@@ -338,22 +380,22 @@ footer > p {
 }
 
 footer > p + p {
-  margin-top: 0.5rem;
+  margin-top: calc(var(--gap) * 0.5);
 }
 
 /* 표지 */
 
 .cover h1 {
-  margin-bottom: 0.25rem;
+  margin-bottom: calc(var(--gap) - var(--half));
   font-size: 2.75rem;
 }
 
 .byline {
-  margin: 0;
+  margin: 0 0 calc(var(--gap) * -0.5);
   color: var(--ink-soft);
 }
 
 .cover footer {
-  padding-top: 1.25rem;
+  padding-top: var(--gap);
   border-top: 1px solid var(--rule);
 }
