@@ -1,8 +1,12 @@
 # Zig 배우기
 
+![AI-generated: Claude](https://img.shields.io/badge/AI--generated-Claude-d65d0e?logo=claude&logoColor=white)
+
 사이트: https://junkijin.github.io/learning-zig/
 
 Karl Seguin이 쓴 [Learning Zig](https://www.openmymind.net/learning_zig/)의 한국어 번역입니다. 2026년 12월 30일에 확인한 원문(Zig 0.16 기준)을 옮긴 다음 Zig 0.17에 맞게 고쳤습니다.
+
+번역과 Zig 0.17에 맞춘 수정, 사이트 제작은 저장소 주인의 지시를 받아 Claude가 주도했습니다.
 
 본문은 `content/`에 있는 markdown 파일이고, [`content/index.md`](./content/index.md)에서 시작합니다. Astro는 이 파일들을 읽어 사이트로 만듭니다.
 
