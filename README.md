@@ -51,4 +51,4 @@ npm run build    # dist/에 정적 사이트 생성
 
 원문은 Karl Seguin이 썼고, [원문 저장소](https://github.com/karlseguin/blog)에 CC BY-NC-SA 4.0으로 공개되어 있습니다. 이 번역도 같은 [CC BY-NC-SA 4.0](./LICENSE)을 따릅니다. 원저자를 밝히고, 비영리로만 쓰고, 고친 내용을 공개할 때도 같은 라이선스를 써야 합니다.
 
-사이트에 포함된 글꼴 IBM Plex와 D2Coding은 SIL Open Font License 1.1을 따릅니다. 전문은 [`public/licenses/`](./public/licenses)에 있습니다.
+사이트에 포함된 글꼴 D2Coding은 SIL Open Font License 1.1을 따릅니다. 전문은 [`public/licenses/`](./public/licenses)에 있습니다.

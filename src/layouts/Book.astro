@@ -1,8 +1,6 @@
 ---
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-700.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-400-italic.css';
+import '@fontsource/d2coding/latin-400.css';
+import '@fontsource/d2coding/latin-700.css';
 import '@fontsource/d2coding/korean-400.css';
 import '@fontsource/d2coding/korean-700.css';
 import '../styles/book.css';
@@ -100,7 +98,7 @@ const pageTitle = isCover ? cover.data.title : `${entry.data.title} - ${cover.da
         {
           isCover && (
             <p>
-              글꼴은 <a class="latin" href={`${base}licenses/ibm-plex.txt`}>IBM Plex</a>와 <a class="latin" href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 <Mixed text="SIL Open Font License 1.1을 따릅니다." />
+              글꼴은 <a class="latin" href={`${base}licenses/d2coding.txt`}>D2Coding</a>이며 <Mixed text="SIL Open Font License 1.1을 따릅니다." />
             </p>
           )
         }
