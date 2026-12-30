@@ -280,6 +280,9 @@ code {
 
 :not(pre) > code {
   padding: 0.1em 0.25em;
+  border-radius: 0.1875rem;
+  -webkit-box-decoration-break: clone; /* 줄이 바뀌어도 조각마다 모서리와 여백을 갖는다 */
+  box-decoration-break: clone;
   background: var(--code-paper);
   overflow-wrap: anywhere;
 }
