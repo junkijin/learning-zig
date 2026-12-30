@@ -6,15 +6,15 @@ source: https://www.openmymind.net/learning_zig/heap_memory/
 
 지금까지 본 것은 모두 크기를 미리 알아야 한다는 제약이 있었습니다. 배열의 길이는 언제나 compile time에 알려집니다(사실 길이가 type의 일부입니다). 우리가 쓴 문자열도 모두 compile time에 길이가 알려진 문자열 literal이었습니다.
 
-게다가 지금까지 본 두 가지 memory 관리 전략인 전역 data와 call stack은 단순하고 효율적이지만 한계가 있습니다. 둘 다 크기가 동적으로 변하는 data를 다룰 수 없고, data의 수명이 엄격하게 정해져 있습니다.
+게다가 지금까지 본 두 가지 memory 관리 전략인 전역 data와 호출 stack은 단순하고 효율적이지만 한계가 있습니다. 둘 다 크기가 동적으로 변하는 data를 다룰 수 없고, data의 수명이 엄격하게 정해져 있습니다.
 
 이 장은 두 가지 주제로 나뉩니다. 첫 번째는 세 번째 memory 영역인 heap의 전반적인 개요입니다. 두 번째는 heap memory를 관리하는 Zig의 단순하면서도 독특한 방식입니다. C의 `malloc`을 써 보는 등 heap memory에 익숙하더라도, Zig에 특화된 내용이 많으니 첫 번째 주제도 읽어 보는 것이 좋습니다.
 
 ## Heap
 
-heap은 우리가 쓸 수 있는 세 번째이자 마지막 memory 영역입니다. 전역 data나 call stack에 비하면 heap은 무엇이든 가능한 무법천지 서부와 비슷합니다. heap에서는 runtime에 정해지는 크기의 memory를 runtime에 만들 수 있고, 그 수명도 마음대로 다룰 수 있습니다.
+heap은 우리가 쓸 수 있는 세 번째이자 마지막 memory 영역입니다. 전역 data나 호출 stack에 비하면 heap은 무엇이든 가능한 무법천지 서부와 비슷합니다. heap에서는 runtime에 정해지는 크기의 memory를 runtime에 만들 수 있고, 그 수명도 마음대로 다룰 수 있습니다.
 
-call stack은 stack frame을 쌓고 빼는 단순하고 예측 가능한 방식으로 data를 관리하기 때문에 훌륭합니다. 이 장점은 단점이기도 합니다. data의 수명이 call stack에서의 위치에 묶이기 때문입니다. heap은 정반대입니다. 정해진 수명 주기가 없어서 data가 필요한 만큼 오래 또는 짧게 살 수 있습니다. 그리고 이 장점이 곧 단점입니다. 정해진 수명 주기가 없으니 우리가 data를 해제하지 않으면 아무도 해제해 주지 않습니다.
+호출 stack은 stack frame을 쌓고 빼는 단순하고 예측 가능한 방식으로 data를 관리하기 때문에 훌륭합니다. 이 장점은 단점이기도 합니다. data의 수명이 호출 stack에서의 위치에 묶이기 때문입니다. heap은 정반대입니다. 정해진 수명 주기가 없어서 data가 필요한 만큼 오래 또는 짧게 살 수 있습니다. 그리고 이 장점이 곧 단점입니다. 정해진 수명 주기가 없으니 우리가 data를 해제하지 않으면 아무도 해제해 주지 않습니다.
 
 예제를 봅시다.
 
@@ -44,7 +44,7 @@ fn getRandomCount() !u8 {
 }
 ```
 
-Zig의 할당자는 곧 다루겠습니다. 지금은 `allocator`가 `std.mem.Allocator`라는 것만 알아 두세요. 여기서는 이 할당자의 method 가운데 `alloc`과 `free`를 씁니다. `allocator.alloc`을 `try`로 호출하는 것을 보면 실패할 수 있다는 사실을 알 수 있습니다. 현재 발생할 수 있는 error는 `OutOfMemory`뿐입니다. 매개변수를 보면 동작 방식을 대체로 짐작할 수 있습니다. type(`T`)과 개수를 받고, 성공하면 `[]T` slice를 반환합니다. 할당은 runtime에 이루어집니다. 개수를 runtime에야 알 수 있으니 그럴 수밖에 없습니다.
+Zig의 할당자는 곧 다루겠습니다. 지금은 `allocator`가 `std.mem.Allocator`라는 것만 알아 두세요. 여기서는 이 할당자의 method 가운데 `alloc`과 `free`를 씁니다. `allocator.alloc`을 `try`로 호출하는 것을 보면 실패할 수 있다는 사실을 알 수 있습니다. 현재 발생할 수 있는 오류는 `OutOfMemory`뿐입니다. 매개변수를 보면 동작 방식을 대체로 짐작할 수 있습니다. type(`T`)과 개수를 받고, 성공하면 `[]T` slice를 반환합니다. 할당은 runtime에 이루어집니다. 개수를 runtime에야 알 수 있으니 그럴 수밖에 없습니다.
 
 일반적으로 모든 `alloc`에는 짝이 되는 `free`가 있어야 합니다. `alloc`은 memory를 할당하고 `free`는 해제합니다. 이 간단한 code만 보고 상상력을 제한하지는 마세요. `try alloc`과 `defer free`를 함께 쓰는 pattern이 **흔한** 데는 그럴 만한 이유가 있습니다. 할당한 곳 가까이에서 해제하면 실수할 여지가 비교적 적습니다. 하지만 한곳에서 할당하고 다른 곳에서 해제하는 일도 그만큼 흔합니다. 앞에서 말했듯이 heap에는 정해진 수명 주기가 없습니다. HTTP handler에서 memory를 할당하고, code에서 전혀 관계없는 부분인 background thread에서 해제할 수도 있습니다.
 
@@ -54,7 +54,7 @@ Zig의 할당자는 곧 다루겠습니다. 지금은 `allocator`가 `std.mem.Al
 
 Zig의 defer는 Go의 defer와 비슷하지만 큰 차이가 하나 있습니다. Zig에서는 defer를 감싼 scope가 끝날 때 실행되고, Go에서는 defer를 감싼 함수가 끝날 때 실행됩니다. Go 개발자가 아니라면 아마 Zig의 방식이 덜 놀라울 것입니다.
 
-`defer`의 친척뻘인 `errdefer`도 scope를 벗어날 때 지정한 code나 block을 실행하지만, error를 반환할 때만 실행합니다. 설정 과정이 복잡해서 error가 나면 이전에 할당한 것을 되돌려야 할 때 유용합니다.
+`defer`의 친척뻘인 `errdefer`도 scope를 벗어날 때 지정한 code나 block을 실행하지만, 오류를 반환할 때만 실행합니다. 설정 과정이 복잡해서 오류가 나면 이전에 할당한 것을 되돌려야 할 때 유용합니다.
 
 다음 예제는 갑자기 복잡해집니다. `errdefer`와 함께, `init`에서 할당하고 `deinit`에서 해제하는 흔한 pattern을 보여 줍니다.
 
@@ -194,7 +194,7 @@ pub const User = struct {
 };
 ```
 
-`create` method는 type(`T`) 하나만 매개변수로 받습니다. 그 type을 가리키는 pointer나 error를 반환하므로 반환 type은 `!*T`입니다. `user`를 만들고 나서 `id`나 `power`를 설정하지 않으면 어떻게 되는지 궁금할 수 있습니다. 그것은 field를 `undefined`로 설정한 것과 같으며, 그때의 동작은 말 그대로 정의되어 있지 않습니다.
+`create` method는 type(`T`) 하나만 매개변수로 받습니다. 그 type을 가리키는 pointer나 오류를 반환하므로 반환 type은 `!*T`입니다. `user`를 만들고 나서 `id`나 `power`를 설정하지 않으면 어떻게 되는지 궁금할 수 있습니다. 그것은 field를 `undefined`로 설정한 것과 같으며, 그때의 동작은 말 그대로 정의되어 있지 않습니다.
 
 5장에서 dangling pointer를 이야기했습니다. 지금은 삭제한 원래 예제는 다음과 같았습니다.
 
@@ -211,7 +211,7 @@ pub const User = struct {
 };
 ```
 
-Zig 0.16부터는 compiler가 이 실수를 잡아내기 때문에 예제를 바꿨습니다. 이 경우에는 `User`를 가리키는 pointer(`*User`)보다 `User`를 반환하는 편이 아마 더 나았을 것입니다. 하지만 함수가 직접 만든 것의 pointer를 반환하기를 **원할** 때도 있습니다. call stack의 엄격한 제약에서 벗어난 수명이 필요할 때입니다. `create`를 썼다면 위의 dangling pointer 문제를 해결할 수 있었습니다.
+Zig 0.16부터는 compiler가 이 실수를 잡아내기 때문에 예제를 바꿨습니다. 이 경우에는 `User`를 가리키는 pointer(`*User`)보다 `User`를 반환하는 편이 아마 더 나았을 것입니다. 하지만 함수가 직접 만든 것의 pointer를 반환하기를 **원할** 때도 있습니다. 호출 stack의 엄격한 제약에서 벗어난 수명이 필요할 때입니다. `create`를 썼다면 위의 dangling pointer 문제를 해결할 수 있었습니다.
 
 ```zig
 // 이제 init이 실패할 수 있으므로 반환 type이 바뀌었습니다
@@ -232,7 +232,7 @@ fn init(allocator: std.mem.Allocator, id: u64, power: i32) !*User{
 
 Zig의 핵심 원칙 중 하나는 "숨은 memory 할당은 없다"입니다. 어떤 언어를 써 왔느냐에 따라 별로 특별하게 들리지 않을 수도 있습니다. 하지만 표준 library의 `malloc` 함수로 memory를 할당하는 C와는 뚜렷이 다릅니다. C에서는 함수가 memory를 할당하는지 알고 싶으면 source를 읽으며 `malloc` 호출을 찾아야 합니다.
 
-Zig에는 기본 할당자가 없습니다. 위의 모든 예제에서 memory를 할당하는 함수는 `std.mem.Allocator` 매개변수를 받았습니다. 관례에 따라 보통 첫 번째 매개변수로 받습니다. Zig의 표준 library 전체와 third-party library 대부분은 memory를 할당하려면 호출하는 쪽에서 할당자를 넘겨 달라고 요구합니다.
+Zig에는 기본 할당자가 없습니다. 위의 모든 예제에서 memory를 할당하는 함수는 `std.mem.Allocator` 매개변수를 받았습니다. 관례에 따라 보통 첫 번째 매개변수로 받습니다. Zig의 표준 library 전체와 외부 library 대부분은 memory를 할당하려면 호출하는 쪽에서 할당자를 넘겨 달라고 요구합니다.
 
 이렇게 명시하는 방식은 두 가지가 있습니다. 간단한 경우에는 함수를 호출할 때마다 할당자를 넘깁니다. 앞에서 본 `allocLower`가 이 방식입니다. `alloc`처럼 할당자의 method를 직접 호출할 때도 할당한다는 사실이 그대로 드러납니다. 이런 method 가운데 여러분이 조만간 쓰게 될 만한 것은 `print`입니다. 지금까지 쓴 `std.debug.print`와 비슷하지만, 문자열을 stderr에 쓰는 대신 memory를 할당해 문자열을 반환합니다.
 
@@ -245,7 +245,7 @@ defer allocator.free(say);
 
 다른 방식은 `init`에 할당자를 넘기고 객체가 내부에서 쓰는 것입니다. 앞에서 본 `Game` 구조체가 이 방식입니다. 객체에 할당자를 주기는 했지만 어느 method를 호출할 때 실제로 할당하는지는 알 수 없으므로 덜 명시적입니다. 이 방식은 오래 살아 있는 객체에 더 실용적입니다.
 
-할당자를 주입하면 명시적일 뿐 아니라 유연하다는 장점도 있습니다. `std.mem.Allocator`는 `alloc`, `free`, `create`, `destroy`를 비롯한 몇 가지 함수를 제공하는 interface입니다. 지금까지는 `std.heap.SafeAllocator`만 보았지만, 표준 library나 third-party library에서 다른 구현도 찾을 수 있습니다.
+할당자를 주입하면 명시적일 뿐 아니라 유연하다는 장점도 있습니다. `std.mem.Allocator`는 `alloc`, `free`, `create`, `destroy`를 비롯한 몇 가지 함수를 제공하는 interface입니다. 지금까지는 `std.heap.SafeAllocator`만 보았지만, 표준 library나 외부 library에서 다른 구현도 찾을 수 있습니다.
 
 > Zig에는 interface를 만드는 편리한 문법 설탕이 없습니다. interface처럼 동작하게 하는 pattern 중 하나가 tagged union이지만, 진짜 interface에 비하면 제약이 있습니다. 다른 pattern도 생겨나 표준 library 곳곳에서 쓰이고 있으며, `std.mem.Allocator`가 그 예입니다. 관심이 있다면 제가 [interface를 설명한 blog 글](https://www.openmymind.net/Zig-Interfaces/)을 읽어 보세요.
 
@@ -421,7 +421,7 @@ var larger = try self.allocator.alloc(i64, len * 2);
 self.allocator.free(self.items);
 ```
 
-원소를 `larger` slice로 복사한 다음 이 마지막 줄을 추가하면 문제가 해결됩니다. `zig test learning.zig`를 실행하면 이제 error가 없을 것입니다.
+원소를 `larger` slice로 복사한 다음 이 마지막 줄을 추가하면 문제가 해결됩니다. `zig test learning.zig`를 실행하면 이제 오류가 없을 것입니다.
 
 ## ArenaAllocator
 
@@ -478,7 +478,7 @@ fn parse(allocator: Allocator, input: []const u8) !Something {
 
 > ArenaAllocator처럼 이전에 할당한 memory를 한꺼번에 해제하는 장치가 있는 할당자에서는 모든 `alloc`에 짝이 되는 `free`가 있어야 한다는 규칙을 어길 수 있습니다. 하지만 `std.mem.Allocator`를 받았다면 내부 구현이 무엇인지 함부로 가정해서는 안 됩니다.
 
-`IntList`는 사정이 다릅니다. 값을 10개 저장할 수도, 1천만 개 저장할 수도 있습니다. 수명도 몇 millisecond일 수도, 몇 주일 수도 있습니다. 어떤 할당자를 쓸지 `IntList`가 결정할 처지가 아닙니다. 이를 아는 것은 `IntList`를 쓰는 code입니다. 원래는 `IntList`를 다음과 같이 관리했습니다.
+`IntList`는 사정이 다릅니다. 값을 10개 저장할 수도, 1천만 개 저장할 수도 있습니다. 수명도 몇 밀리초일 수도, 몇 주일 수도 있습니다. 어떤 할당자를 쓸지 `IntList`가 결정할 처지가 아닙니다. 이를 아는 것은 `IntList`를 쓰는 code입니다. 원래는 `IntList`를 다음과 같이 관리했습니다.
 
 ```zig
 var gpa: std.heap.SafeAllocator = .init(std.heap.page_allocator, .{});
@@ -551,7 +551,7 @@ pub fn main() !void {
 }
 ```
 
-하지만 `buf`를 `[120]u8`로 바꾸면 `OutOfMemory` error가 납니다.
+하지만 `buf`를 `[120]u8`로 바꾸면 `OutOfMemory` 오류가 납니다.
 
 FixedBufferAllocator를, 그보다는 덜하지만 ArenaAllocator도, `reset`해서 재사용하는 pattern이 흔합니다. 이렇게 하면 이전에 할당한 memory가 모두 해제되고 할당자를 다시 쓸 수 있습니다.
 
@@ -603,7 +603,7 @@ pub fn main() !void {
 }
 ```
 
-이 API는 memory 관리 부담을 호출하는 쪽으로 옮깁니다. `name`이 더 길거나 `buf`가 더 작다면 `std.mem.print`가 `NoSpaceLeft` error를 반환할 수 있습니다. 하지만 이름의 최대 길이처럼 application에 정해진 한도가 있는 경우도 많습니다. 그럴 때는 `std.mem.print`가 더 안전하고 빠릅니다.
+이 API는 memory 관리 부담을 호출하는 쪽으로 옮깁니다. `name`이 더 길거나 `buf`가 더 작다면 `std.mem.print`가 `NoSpaceLeft` 오류를 반환할 수 있습니다. 하지만 이름의 최대 길이처럼 application에 정해진 한도가 있는 경우도 많습니다. 그럴 때는 `std.mem.print`가 더 안전하고 빠릅니다.
 
 동적 할당을 대신할 또 다른 방법은 data를 `*std.Io.Writer`로 streaming하는 것입니다. `Allocator`처럼 `Writer`도 file을 비롯한 여러 type이 구현하는 interface입니다. 앞에서는 `Stringify.valueAlloc`으로 JSON을 직렬화해 동적으로 할당한 문자열에 담았습니다. 대신 `value`에 `Writer`를 넘길 수도 있습니다.
 

@@ -38,7 +38,7 @@ if (std.mem.eql(u8, method, "GET") or std.mem.eql(u8, method, "HEAD")) {
 const super = if (power > 9000) true else false;
 ```
 
-`switch`는 if/else if/else와 비슷하지만 모든 경우를 빠짐없이 다룬다는 장점이 있습니다. 즉, 다루지 않은 경우가 있으면 compile error가 납니다. 다음 code는 compile되지 않습니다.
+`switch`는 if/else if/else와 비슷하지만 모든 경우를 빠짐없이 다룬다는 장점이 있습니다. 즉, 다루지 않은 경우가 있으면 compile 오류가 납니다. 다음 code는 compile되지 않습니다.
 
 ```zig
 fn anniversaryName(years_married: u16) []const u8 {
@@ -82,7 +82,7 @@ fn arrivalTimeDesc(minutes: u16, is_late: bool) []const u8 {
 
 `switch`는 여러모로 쓸모 있지만, 모든 경우를 다루게 하는 성질은 열거형과 함께 쓸 때 진가를 발휘합니다. 열거형은 곧 다룹니다.
 
-Zig의 `for` loop는 배열, slice, 범위를 순회할 때 씁니다. 예를 들어 배열에 어떤 값이 있는지 확인하려면 다음과 같이 작성할 수 있습니다.
+Zig의 `for` 반복문은 배열, slice, 범위를 순회할 때 씁니다. 예를 들어 배열에 어떤 값이 있는지 확인하려면 다음과 같이 작성할 수 있습니다.
 
 ```zig
 fn contains(haystack: []const u32, needle: u32) bool {
@@ -95,7 +95,7 @@ fn contains(haystack: []const u32, needle: u32) bool {
 }
 ```
 
-길이가 같기만 하면 `for` loop로 여러 sequence를 한꺼번에 순회할 수도 있습니다. 앞에서 `std.mem.eql` 함수를 썼는데, 그 구현은 (거의) 다음과 같습니다.
+길이가 같기만 하면 `for` 반복문으로 여러 sequence를 한꺼번에 순회할 수도 있습니다. 앞에서 `std.mem.eql` 함수를 썼는데, 그 구현은 (거의) 다음과 같습니다.
 
 ```zig
 pub fn eql(comptime T: type, a: []const T, b: []const T) bool {
@@ -112,7 +112,7 @@ pub fn eql(comptime T: type, a: []const T, b: []const T) bool {
 
 맨 앞의 `if` 검사는 단순한 성능 최적화가 아니라 꼭 필요한 안전장치입니다. 이 검사를 빼고 길이가 다른 인수를 넘기면 runtime panic이 발생합니다. message는 `for loop over objects with non-equal lengths`입니다.
 
-`for` loop로 범위를 순회할 수도 있습니다.
+`for` 반복문으로 범위를 순회할 수도 있습니다.
 
 ```zig
 for (0..10) |i| {
@@ -137,7 +137,7 @@ fn indexOf(haystack: []const u32, needle: u32) ?usize {
 
 > null이 될 수 있는 type을 살짝 엿보았습니다.
 
-범위의 끝은 `haystack`의 길이에서 추론됩니다. 굳이 사서 고생하고 싶다면 `0..haystack.len`이라고 써도 됩니다. `for` loop는 더 일반적인 `init; compare; step` 형태를 지원하지 않습니다. 그럴 때는 `while`을 씁니다.
+범위의 끝은 `haystack`의 길이에서 추론됩니다. 굳이 사서 고생하고 싶다면 `0..haystack.len`이라고 써도 됩니다. `for` 반복문은 더 일반적인 `init; compare; step` 형태를 지원하지 않습니다. 그럴 때는 `while`을 씁니다.
 
 `while`은 `while (condition) { }` 형태로 더 단순해서 반복을 더 세밀하게 제어할 수 있습니다. 예를 들어 문자열에 escape sequence가 몇 개 있는지 셀 때는 `\`를 두 번 세지 않도록 반복 변수를 2만큼 증가시켜야 합니다.
 
@@ -158,7 +158,7 @@ var escape_count: usize = 0;
 }
 ```
 
-임시 변수 `i`와 `while` loop를 별도의 block으로 감쌌습니다. 이렇게 하면 `i`의 scope가 좁아집니다. 이런 block은 쓸모가 있지만 여기서는 좀 과한 듯합니다. 그래도 전통적인 `for(init; compare; step)` loop와 가장 비슷한 Zig code가 이 예제입니다.
+임시 변수 `i`와 `while` 반복문을 별도의 block으로 감쌌습니다. 이렇게 하면 `i`의 scope가 좁아집니다. 이런 block은 쓸모가 있지만 여기서는 좀 과한 듯합니다. 그래도 전통적인 `for(init; compare; step)` 반복문과 가장 비슷한 Zig code가 이 예제입니다.
 
 `while`에는 조건이 거짓일 때 실행되는 `else` 절을 붙일 수 있습니다. 매 반복이 끝난 뒤 실행할 문장을 지정할 수도 있으며, `;`로 구분해 여러 문장을 쓸 수 있습니다. `for`가 여러 sequence를 지원하기 전에는 이 기능을 흔히 썼습니다. 위 code는 다음과 같이 쓸 수 있습니다.
 
@@ -176,7 +176,7 @@ while (i < src.len) : (i += 1) {
 }
 ```
 
-가장 안쪽 loop를 빠져나가는 `break`와 다음 반복으로 넘어가는 `continue`도 지원합니다.
+가장 안쪽 반복문을 빠져나가는 `break`와 다음 반복으로 넘어가는 `continue`도 지원합니다.
 
 block에는 label을 붙일 수 있고, `break`와 `continue`는 특정 label을 대상으로 지정할 수 있습니다. 억지스럽지만 예를 들면 다음과 같습니다.
 
@@ -239,7 +239,7 @@ const Stage = enum {
 
 ## Tagged Unions
 
-union은 값이 가질 수 있는 type의 집합을 정의합니다. 예를 들어 다음 `Number` union은 `integer`, `float`, `nan`(숫자가 아님) 중 하나가 될 수 있습니다.
+공용체(union)는 값이 가질 수 있는 type의 집합을 정의합니다. 예를 들어 다음 `Number` 공용체는 `integer`, `float`, `nan`(숫자가 아님) 중 하나가 될 수 있습니다.
 
 ```zig
 const std = @import("std");
@@ -256,13 +256,13 @@ const Number = union {
 };
 ```
 
-union은 한 번에 한 field만 설정할 수 있고, 설정하지 않은 field에 접근하면 error가 납니다. `int` field를 설정했으니 `n.float`에 접근하려고 하면 error가 납니다. field 중 `nan`은 type이 `void`입니다. 이 field의 값은 어떻게 설정할까요? `{}`를 쓰면 됩니다.
+공용체는 한 번에 한 field만 설정할 수 있고, 설정하지 않은 field에 접근하면 오류가 납니다. `int` field를 설정했으니 `n.float`에 접근하려고 하면 오류가 납니다. field 중 `nan`은 type이 `void`입니다. 이 field의 값은 어떻게 설정할까요? `{}`를 쓰면 됩니다.
 
 ```zig
 const n = Number{.nan = {}};
 ```
 
-union의 어려운 점은 어느 field가 설정됐는지 알아야 한다는 것입니다. 여기서 tagged union이 등장합니다. tagged union은 열거형과 union을 합친 것으로 switch 문에 쓸 수 있습니다. 다음 예제를 봅시다.
+공용체의 어려운 점은 어느 field가 설정됐는지 알아야 한다는 것입니다. 여기서 tagged union이 등장합니다. tagged union은 열거형과 공용체를 합친 것으로 switch 문에 쓸 수 있습니다. 다음 예제를 봅시다.
 
 ```zig
 pub fn main() void {
@@ -300,7 +300,7 @@ const Timestamp = union(TimestampType) {
 };
 ```
 
-`switch`의 각 경우가 해당 field의 값을 그 type 그대로 capture한다는 점에 주목하세요. 즉, `dt`는 `Timestamp.DateTime`이고 `ts`는 `i32`입니다. 다른 type 안에 중첩된 구조체도 여기서 처음 나왔습니다. `DateTime`은 union 밖에서 정의해도 됩니다. 새로운 내장 함수도 두 개 등장합니다. `@rem`은 나머지를 구하고, `@intCast`는 결과를 `u16`으로 변환합니다(값을 반환하고 있으므로 `@intCast`는 함수의 반환 type을 보고 `u16`이 필요하다고 추론합니다).
+`switch`의 각 경우가 해당 field의 값을 그 type 그대로 capture한다는 점에 주목하세요. 즉, `dt`는 `Timestamp.DateTime`이고 `ts`는 `i32`입니다. 다른 type 안에 중첩된 구조체도 여기서 처음 나왔습니다. `DateTime`은 공용체 밖에서 정의해도 됩니다. 새로운 내장 함수도 두 개 등장합니다. `@rem`은 나머지를 구하고, `@intCast`는 결과를 `u16`으로 변환합니다(값을 반환하고 있으므로 `@intCast`는 함수의 반환 type을 보고 `u16`이 필요하다고 추론합니다).
 
 위 예제에서 볼 수 있듯이 tagged union은 interface와 비슷하게 쓸 수 있습니다. 단, 가능한 구현을 모두 미리 알고 tagged union에 넣어 둘 수 있어야 합니다.
 
@@ -314,7 +314,7 @@ const Timestamp = union(enum) {
 	...
 ```
 
-그러면 Zig가 union의 field를 바탕으로 열거형을 암묵적으로 만들어 줍니다.
+그러면 Zig가 공용체의 field를 바탕으로 열거형을 암묵적으로 만들어 줍니다.
 
 ## Optional
 
@@ -354,7 +354,7 @@ const h = home orelse "unknown";
 const h = home orelse return;
 ```
 
-`orelse`에 block을 붙여 더 복잡한 logic을 실행할 수도 있습니다. optional type은 `while`과도 잘 맞물려서 iterator를 만들 때 자주 씁니다. iterator를 직접 구현하지는 않겠지만, 다음 가상 code를 보면 감이 올 것입니다.
+`orelse`에 block을 붙여 더 복잡한 logic을 실행할 수도 있습니다. optional type은 `while`과도 잘 맞물려서 반복자를 만들 때 자주 씁니다. 반복자를 직접 구현하지는 않겠지만, 다음 가상 code를 보면 감이 올 것입니다.
 
 ```zig
 while (rows.next()) |row| {
@@ -378,9 +378,9 @@ std.debug.print("{s}\n" , .{msg});
 
 > `std.mem.print`는 Zig 0.17에서 새로 생긴 이름입니다. 예전 이름인 `std.fmt.bufPrint`도 아직 쓸 수 있지만 deprecated되었습니다.
 
-## Errors
+## 오류
 
-Zig의 error 처리 기능은 단순하고 실용적입니다. 모든 것은 error set에서 시작합니다. error set은 열거형과 생김새도 동작도 비슷합니다.
+Zig의 오류 처리 기능은 단순하고 실용적입니다. 모든 것은 error set에서 시작합니다. error set은 열거형과 생김새도 동작도 비슷합니다.
 
 ```zig
 // 1부의 구조체처럼 OpenError에도 "pub"을 붙이면
@@ -391,7 +391,7 @@ const OpenError = error {
 };
 ```
 
-이제 `main`을 비롯한 함수에서 이 error를 반환할 수 있습니다.
+이제 `main`을 비롯한 함수에서 이 오류를 반환할 수 있습니다.
 
 ```zig
 pub fn main() void {
@@ -404,7 +404,7 @@ const OpenError = error {
 };
 ```
 
-이 code를 실행하면 `expected type 'void', found 'error{AccessDenied,NotFound}'`라는 error가 납니다. 당연한 일입니다. `main`의 반환 type을 `void`로 정의해 놓고 무언가를 반환했으니까요(error이긴 해도 `void`는 아닙니다). 이 문제를 해결하려면 함수의 반환 type을 바꿔야 합니다.
+이 code를 실행하면 `expected type 'void', found 'error{AccessDenied,NotFound}'`라는 오류가 납니다. 당연한 일입니다. `main`의 반환 type을 `void`로 정의해 놓고 무언가를 반환했으니까요(오류이긴 해도 `void`는 아닙니다). 이 문제를 해결하려면 함수의 반환 type을 바꿔야 합니다.
 
 ```zig
 pub fn main() OpenError!void {
@@ -412,7 +412,7 @@ pub fn main() OpenError!void {
 }
 ```
 
-이것을 error union type이라고 합니다. 함수가 `OpenError` error 또는 `void`(아무것도 아님)를 반환할 수 있다는 뜻입니다. 지금까지는 모든 것을 명시했습니다. 함수가 반환할 수 있는 error의 집합을 만들고, 그 error set을 함수의 반환 type인 error union에 썼습니다. 하지만 Zig는 error와 관련해 몇 가지 깔끔한 재주를 숨기고 있습니다. 첫째, error union을 `error set!반환 type`으로 쓰는 대신 `!반환 type`으로 쓰면 Zig가 error set을 추론합니다. 그래서 `main`을 다음과 같이 정의할 수 있고, 아마 실제로도 이렇게 쓸 것입니다.
+이것을 error union type이라고 합니다. 함수가 `OpenError` 오류 또는 `void`(아무것도 아님)를 반환할 수 있다는 뜻입니다. 지금까지는 모든 것을 명시했습니다. 함수가 반환할 수 있는 오류의 집합을 만들고, 그 error set을 함수의 반환 type인 error union에 썼습니다. 하지만 Zig는 오류와 관련해 몇 가지 깔끔한 재주를 숨기고 있습니다. 첫째, error union을 `error set!반환 type`으로 쓰는 대신 `!반환 type`으로 쓰면 Zig가 error set을 추론합니다. 그래서 `main`을 다음과 같이 정의할 수 있고, 아마 실제로도 이렇게 쓸 것입니다.
 
 ```zig
 pub fn main() !void
@@ -461,7 +461,7 @@ action(req, res) catch |err| switch (err) {
 };
 ```
 
-꽤 근사하지만, 솔직히 `catch`에서 가장 많이 하게 될 일은 error를 호출한 쪽으로 다시 넘기는 것입니다.
+꽤 근사하지만, 솔직히 `catch`에서 가장 많이 하게 될 일은 오류를 호출한 쪽으로 다시 넘기는 것입니다.
 
 ```zig
 action(req, res) catch |err| return err;
@@ -473,13 +473,13 @@ action(req, res) catch |err| return err;
 try action(req, res);
 ```
 
-**error는 반드시 처리해야 하므로** `try`가 특히 유용합니다. 대개는 `try`나 `catch`로 처리하게 될 것입니다.
+**오류는 반드시 처리해야 하므로** `try`가 특히 유용합니다. 대개는 `try`나 `catch`로 처리하게 될 것입니다.
 
 > Go 개발자라면 `if err != nil { return err }`보다 `try`가 입력할 글자 수가 적다는 점을 알아챘을 것입니다.
 
-대부분은 `try`와 `catch`를 쓰겠지만, optional type과 마찬가지로 `if`와 `while`도 error union을 지원합니다. `while`에서는 조건이 error를 반환하면 `else` 절이 실행됩니다.
+대부분은 `try`와 `catch`를 쓰겠지만, optional type과 마찬가지로 `if`와 `while`도 error union을 지원합니다. `while`에서는 조건이 오류를 반환하면 `else` 절이 실행됩니다.
 
-모든 error를 담을 수 있는 `anyerror`라는 특별한 type도 있습니다. 함수의 반환 type을 `!TYPE` 대신 `anyerror!TYPE`으로 정의할 수도 있지만 둘은 같지 않습니다. 추론된 error set은 함수가 반환할 수 있는 error를 바탕으로 만들어집니다. 반면 `anyerror`는 전역 error set으로, program에 있는 모든 error set의 상위 집합입니다. 따라서 함수 signature에 `anyerror`를 쓰면 실제로는 반환하지 않는 error까지 반환할 수 있다고 알리는 셈이 되기 쉽습니다. `anyerror`는 어떤 error든 다룰 수 있는 함수 매개변수나 구조체 field에 씁니다(logging library를 떠올려 보세요).
+모든 오류를 담을 수 있는 `anyerror`라는 특별한 type도 있습니다. 함수의 반환 type을 `!TYPE` 대신 `anyerror!TYPE`으로 정의할 수도 있지만 둘은 같지 않습니다. 추론된 error set은 함수가 반환할 수 있는 오류를 바탕으로 만들어집니다. 반면 `anyerror`는 전역 error set으로, program에 있는 모든 error set의 상위 집합입니다. 따라서 함수 signature에 `anyerror`를 쓰면 실제로는 반환하지 않는 오류까지 반환할 수 있다고 알리는 셈이 되기 쉽습니다. `anyerror`는 어떤 오류든 다룰 수 있는 함수 매개변수나 구조체 field에 씁니다(logging library를 떠올려 보세요).
 
 함수가 optional type의 error union을 반환하는 일도 드물지 않습니다. error set을 추론하게 하면 다음과 같은 모습입니다.
 
@@ -491,7 +491,7 @@ pub fn loadLast() !?Save {
 }
 ```
 
-이런 함수를 쓰는 방법은 여러 가지지만, 가장 간결한 방법은 `try`로 error를 풀고 `orelse`로 optional을 푸는 것입니다. 실제로 동작하는 뼈대 code는 다음과 같습니다.
+이런 함수를 쓰는 방법은 여러 가지지만, 가장 간결한 방법은 `try`로 오류를 풀고 `orelse`로 optional을 푸는 것입니다. 실제로 동작하는 뼈대 code는 다음과 같습니다.
 
 ```zig
 const std = @import("std");

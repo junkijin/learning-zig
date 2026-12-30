@@ -105,7 +105,7 @@ const User = struct {
 
 저는 hash map을 아주 좋아합니다. 누구나 알고 누구나 쓰기 때문입니다. 쓰임새도 다양해서 여러분도 대부분 직접 겪어 보았을 것입니다. hash map은 잠깐 조회하는 용도로도 쓸 수 있지만 오래 살아 있는 경우가 많고, 그러면 값도 그만큼 오래 살아 있어야 합니다.
 
-다음 code는 terminal에서 입력한 이름으로 `lookup`을 채웁니다. 빈 이름을 입력하면 입력 loop가 끝납니다. 마지막으로 입력한 이름 중에 "Leto"가 있는지 확인합니다.
+다음 code는 terminal에서 입력한 이름으로 `lookup`을 채웁니다. 빈 이름을 입력하면 입력 반복문이 끝납니다. 마지막으로 입력한 이름 중에 "Leto"가 있는지 확인합니다.
 
 ```zig
 const std = @import("std");
@@ -157,7 +157,7 @@ const User = struct {
 이 code는 대소문자를 구분하지만, "Leto"를 아무리 정확히 입력해도 `contains`는 언제나 `false`를 반환합니다. `lookup`을 순회하면서 key와 값을 출력해 debugging해 봅시다.
 
 ```zig
-// 이 code를 while loop 뒤에 넣으세요
+// 이 code를 while 반복문 뒤에 넣으세요
 
 var it = lookup.iterator();
 while (it.next()) |kv| {
@@ -165,7 +165,7 @@ while (it.next()) |kv| {
 }
 ```
 
-이 iterator pattern은 Zig에서 흔히 볼 수 있으며 `while`과 optional type의 synergy를 활용합니다. iterator가 돌려주는 항목에는 key와 값을 가리키는 pointer가 들어 있어서, 주소가 아니라 실제 값에 접근하려고 `.*`로 역참조합니다. 출력은 무엇을 입력했느냐에 따라 다르지만 저는 다음과 같은 결과를 얻었습니다.
+이 반복자 pattern은 Zig에서 흔히 볼 수 있으며 `while`과 optional type의 synergy를 활용합니다. 반복자가 돌려주는 항목에는 key와 값을 가리키는 pointer가 들어 있어서, 주소가 아니라 실제 값에 접근하려고 `.*`로 역참조합니다. 출력은 무엇을 입력했느냐에 따라 다르지만 저는 다음과 같은 결과를 얻었습니다.
 
 ```text
 Please enter a name: Paul
@@ -181,7 +181,7 @@ eto == .{ .power = 2 }
 false
 ```
 
-값은 괜찮아 보이지만 key는 그렇지 않습니다. 무슨 일인지 잘 모르겠다면 아마 제 탓일 것입니다. 앞에서 제가 일부러 여러분의 주의를 돌렸습니다. hash map은 오래 살아 있는 경우가 많으니 **값**도 오래 살아 있어야 한다고 했습니다. 사실은 값**뿐만 아니라** key도 오래 살아 있어야 합니다! `name`을 `while` loop 안에서 정의했다는 점에 주목하세요. `put`을 호출할 때 hash map보다 수명이 훨씬 짧은 key를 넘기고 있습니다. `name`을 `while` loop **밖으로** 옮기면 수명 문제는 해결되지만, 매 반복에서 buffer를 재사용합니다. key가 가리키는 data를 변경하므로 여전히 제대로 동작하지 않습니다. 위의 출력에서 key가 모두 마지막에 입력한 "Leto"의 흔적처럼 보이고, 첫 글자는 마지막 빈 입력의 줄바꿈으로 덮여 있는 것도 그 때문입니다.
+값은 괜찮아 보이지만 key는 그렇지 않습니다. 무슨 일인지 잘 모르겠다면 아마 제 탓일 것입니다. 앞에서 제가 일부러 여러분의 주의를 돌렸습니다. hash map은 오래 살아 있는 경우가 많으니 **값**도 오래 살아 있어야 한다고 했습니다. 사실은 값**뿐만 아니라** key도 오래 살아 있어야 합니다! `name`을 `while` 반복문 안에서 정의했다는 점에 주목하세요. `put`을 호출할 때 hash map보다 수명이 훨씬 짧은 key를 넘기고 있습니다. `name`을 `while` 반복문 **밖으로** 옮기면 수명 문제는 해결되지만, 매 반복에서 buffer를 재사용합니다. key가 가리키는 data를 변경하므로 여전히 제대로 동작하지 않습니다. 위의 출력에서 key가 모두 마지막에 입력한 "Leto"의 흔적처럼 보이고, 첫 글자는 마지막 빈 입력의 줄바꿈으로 덮여 있는 것도 그 때문입니다.
 
 위 code의 해결책은 사실상 하나뿐입니다. `lookup`이 key를 소유해야 합니다. 한 줄을 추가하고 한 줄을 바꿔야 합니다.
 
@@ -212,9 +212,9 @@ defer {
 }
 ```
 
-block과 함께 쓴 `defer`는 여기서 처음 나왔습니다. 이 `defer`는 key를 하나씩 해제한 다음 `lookup`을 정리합니다. key만 순회하려고 `keyIterator`를 썼습니다. iterator가 돌려주는 값은 hash map에 있는 key를 가리키는 pointer인 `*[]const u8`입니다. `dupe`로 할당한 것은 실제 값이므로 그것을 해제하기 위해 `.*`로 역참조합니다.
+block과 함께 쓴 `defer`는 여기서 처음 나왔습니다. 이 `defer`는 key를 하나씩 해제한 다음 `lookup`을 정리합니다. key만 순회하려고 `keyIterator`를 썼습니다. 반복자가 돌려주는 값은 hash map에 있는 key를 가리키는 pointer인 `*[]const u8`입니다. `dupe`로 할당한 것은 실제 값이므로 그것을 해제하기 위해 `.*`로 역참조합니다.
 
-dangling pointer와 memory 관리 이야기는 정말로 여기까지입니다. 지금까지 이야기한 내용이 아직 불분명하거나 너무 추상적으로 느껴질 수도 있습니다. 직접 풀어야 할 구체적인 문제가 생겼을 때 다시 읽어도 괜찮습니다. 다만 간단하지 않은 program을 작성할 생각이라면 거의 틀림없이 익혀야 할 내용입니다. 마음이 내킬 때 입력 loop 예제를 가지고 이것저것 시도해 보기를 권합니다. 우리가 해야 했던 memory 관리를 모두 캡슐화하는 `UserLookup` type을 만들어 보세요. 값을 `User` 대신 `*User`로 바꿔 사용자를 heap에 만들고, key를 해제한 것처럼 해제해 보세요. `std.testing.allocator`를 써서 새 구조체의 test를 작성하고 memory 누수가 없는지 확인해 보세요.
+dangling pointer와 memory 관리 이야기는 정말로 여기까지입니다. 지금까지 이야기한 내용이 아직 불분명하거나 너무 추상적으로 느껴질 수도 있습니다. 직접 풀어야 할 구체적인 문제가 생겼을 때 다시 읽어도 괜찮습니다. 다만 간단하지 않은 program을 작성할 생각이라면 거의 틀림없이 익혀야 할 내용입니다. 마음이 내킬 때 입력 반복문 예제를 가지고 이것저것 시도해 보기를 권합니다. 우리가 해야 했던 memory 관리를 모두 캡슐화하는 `UserLookup` type을 만들어 보세요. 값을 `User` 대신 `*User`로 바꿔 사용자를 heap에 만들고, key를 해제한 것처럼 해제해 보세요. `std.testing.allocator`를 써서 새 구조체의 test를 작성하고 memory 누수가 없는지 확인해 보세요.
 
 ## ArrayList
 
@@ -283,7 +283,7 @@ const User = struct {
 
 앞에서 본 hash map code를 `ArrayList(User)`로 다시 작성한 것입니다. 수명과 memory 관리 규칙은 똑같이 적용됩니다. 여전히 `dupe`로 이름을 복사하고, `ArrayList`를 `deinit`하기 전에 이름을 하나씩 해제한다는 점에 주목하세요.
 
-Zig에 property나 비공개 field가 없다는 사실을 짚고 넘어가기에 좋은 때입니다. `arr.items`에 접근해 값을 순회하는 code에서 확인할 수 있습니다. property가 없는 이유는 예상치 못한 일이 생길 여지를 없애기 위해서입니다. Zig에서는 field에 접근하는 것처럼 보이면 정말로 field에 접근하는 **것입니다**. 개인적으로 비공개 field가 없는 것은 실수라고 생각하지만, 충분히 우회할 수 있습니다. 저는 field 이름 앞에 밑줄을 붙여 "내부에서만 사용"한다는 뜻을 나타냅니다.
+Zig에 속성(property)이나 비공개 field가 없다는 사실을 짚고 넘어가기에 좋은 때입니다. `arr.items`에 접근해 값을 순회하는 code에서 확인할 수 있습니다. 속성이 없는 이유는 예상치 못한 일이 생길 여지를 없애기 위해서입니다. Zig에서는 field에 접근하는 것처럼 보이면 정말로 field에 접근하는 **것입니다**. 개인적으로 비공개 field가 없는 것은 실수라고 생각하지만, 충분히 우회할 수 있습니다. 저는 field 이름 앞에 밑줄을 붙여 "내부에서만 사용"한다는 뜻을 나타냅니다.
 
 문자열 "type"은 `[]u8`이나 `[]const u8`이므로, .NET의 `StringBuilder`나 Go의 `strings.Builder` 같은 문자열 builder로는 `ArrayList(u8)`이 알맞습니다.
 
@@ -314,14 +314,14 @@ pub const Logger = struct {
 
 > `@backingInt`는 열거형의 정수 값을 구하는 내장 함수입니다. Zig 0.17에서 추가됐으며 예전 이름은 `@intFromEnum`입니다.
 
-`info` 함수의 `out` 매개변수는 type이 `anytype`입니다. 따라서 `Logger`는 `[]const u8`을 받고 `!void`를 반환하는 `writeAll` method가 있는 구조체라면 어디에든 message를 기록할 수 있습니다. runtime 기능이 아닙니다. type 검사는 compile time에 이루어지고, 사용한 type마다 알맞은 type의 함수가 만들어집니다. 필요한 함수(여기서는 `writeAll`뿐)가 없는 type으로 `info`를 호출하면 compile error가 납니다.
+`info` 함수의 `out` 매개변수는 type이 `anytype`입니다. 따라서 `Logger`는 `[]const u8`을 받고 `!void`를 반환하는 `writeAll` method가 있는 구조체라면 어디에든 message를 기록할 수 있습니다. runtime 기능이 아닙니다. type 검사는 compile time에 이루어지고, 사용한 type마다 알맞은 type의 함수가 만들어집니다. 필요한 함수(여기서는 `writeAll`뿐)가 없는 type으로 `info`를 호출하면 compile 오류가 납니다.
 
 ```zig
 const l = Logger{.level = .info};
 try l.info("server started", true);
 ```
 
-error는 `no field or member function named 'writeAll' in 'bool'`입니다. 하지만 `writeAll`을 구현한 `*std.Io.Writer`를 넘기면 code가 동작합니다.
+오류는 `no field or member function named 'writeAll' in 'bool'`입니다. 하지만 `writeAll`을 구현한 `*std.Io.Writer`를 넘기면 code가 동작합니다.
 
 ```zig
 pub fn main() !void {
@@ -489,9 +489,9 @@ test "dummy build test" {
 
 시작하는 데 필요한 최소한의 구성은 이 정도입니다. 하지만 무언가를 build해야 할 때 Zig로 아마 할 수 있을 테니 안심해도 됩니다. 마지막으로 project root에서 `zig init`을 실행하면 설명이 잘 달린 build.zig file을 Zig가 만들어 줍니다. 아마 이 방법을 쓰는 것이 좋을 것입니다.
 
-## Third-party 의존성
+## 외부 의존성
 
-Zig에 내장된 package manager는 비교적 새로운 기능이라 다듬어지지 않은 부분이 여럿 있습니다. 개선할 여지는 있지만 지금 그대로도 쓸 만합니다. package를 만드는 것과 package를 사용하는 것, 두 부분을 살펴봐야 합니다. 하나씩 전부 해 보겠습니다.
+Zig에 내장된 package 관리자는 비교적 새로운 기능이라 다듬어지지 않은 부분이 여럿 있습니다. 개선할 여지는 있지만 지금 그대로도 쓸 만합니다. package를 만드는 것과 package를 사용하는 것, 두 부분을 살펴봐야 합니다. 하나씩 전부 해 보겠습니다.
 
 먼저 `calc`라는 새 folder를 만들고 file을 세 개 만듭니다. 첫 번째는 `add.zig`이고 내용은 다음과 같습니다.
 
@@ -623,7 +623,7 @@ library에서 바꿔야 할 것은 이것뿐입니다. 원격 의존성을 연�
 }
 ```
 
-`url`의 `YOUR_NAME`과 `COMMIT_HASH`는 여러분의 GitHub 이름과 git commit hash로 바꿔야 합니다. `fingerprint`는 `name`과 함께 package를 식별하는 값으로, 꼭 있어야 하고 한번 정하면 바꾸지 않습니다. 위의 값을 베끼지 말고, 이 줄을 뺀 채로 `zig build`를 실행해 보세요. Zig가 여러분이 쓸 값을 제안하는 error를 보여 줍니다.
+`url`의 `YOUR_NAME`과 `COMMIT_HASH`는 여러분의 GitHub 이름과 git commit hash로 바꿔야 합니다. `fingerprint`는 `name`과 함께 package를 식별하는 값으로, 꼭 있어야 하고 한번 정하면 바꾸지 않습니다. 위의 값을 베끼지 말고, 이 줄을 뺀 채로 `zig build`를 실행해 보세요. Zig가 여러분이 쓸 값을 제안하는 오류를 보여 줍니다.
 
 이 의존성을 사용하려면 `build.zig`에서 한 곳을 바꿔야 합니다.
 
@@ -640,7 +640,7 @@ const calc_module = calc_dep.module("calc");
 
 `build.zig.zon`에서 의존성의 이름을 `calc`로 지었고, 여기서 바로 그 의존성을 불러옵니다. 그리고 이 의존성에서 `calc` module을 가져옵니다. `calc`의 `build.zig`에서 module에 붙인 이름입니다.
 
-`zig build test`를 실행하면 error가 나올 것입니다. 의존성의 내용을 확인하는 데 쓰는 `hash`가 없기 때문입니다.
+`zig build test`를 실행하면 오류가 나올 것입니다. 의존성의 내용을 확인하는 데 쓰는 `hash`가 없기 때문입니다.
 
 ```text
 build.zig.zon:9:14: error: dependency is missing hash field

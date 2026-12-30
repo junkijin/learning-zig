@@ -8,7 +8,7 @@ source: https://www.openmymind.net/learning_zig/style_guide/
 
 ## 사용하지 않는 변수
 
-Zig는 사용하지 않는 변수를 허용하지 않습니다. 다음 code에서는 compile error가 두 개 납니다.
+Zig는 사용하지 않는 변수를 허용하지 않습니다. 다음 code에서는 compile 오류가 두 개 납니다.
 
 ```zig
 const std = @import("std");
@@ -23,7 +23,7 @@ fn add(a: i64, b: i64) i64 {
 }
 ```
 
-첫 번째 error는 `sum`이 사용하지 않는 지역 상수(`unused local constant`)라서 나고, 두 번째 error는 `b`가 사용하지 않는 함수 매개변수(`unused function parameter`)라서 납니다. 이 code에서는 둘 다 명백한 bug입니다. 하지만 변수나 함수 매개변수를 사용하지 않을 만한 정당한 이유가 있을 수도 있습니다. 그럴 때는 변수를 밑줄(`_`)에 대입하면 됩니다.
+첫 번째 오류는 `sum`이 사용하지 않는 지역 상수(`unused local constant`)라서 나고, 두 번째 오류는 `b`가 사용하지 않는 함수 매개변수(`unused function parameter`)라서 납니다. 이 code에서는 둘 다 명백한 bug입니다. 하지만 변수나 함수 매개변수를 사용하지 않을 만한 정당한 이유가 있을 수도 있습니다. 그럴 때는 변수를 밑줄(`_`)에 대입하면 됩니다.
 
 ```zig
 const std = @import("std");
@@ -49,7 +49,7 @@ fn add(a: i64, b: i64) i64 {
 fn add(a: i64, _: i64) i64 {
 ```
 
-`std`도 사용하지 않았는데 error가 나지 않는다는 점에 주목하세요. 언젠가는 이것도 compile error로 처리할 것으로 보입니다.
+`std`도 사용하지 않았는데 오류가 나지 않는다는 점에 주목하세요. 언젠가는 이것도 compile 오류로 처리할 것으로 보입니다.
 
 ## Shadowing
 
@@ -68,7 +68,7 @@ fn read(r: *std.Io.Reader) !void {
 
 ## 명명 규칙
 
-compiler가 강제하는 규칙 말고는 당연히 원하는 명명 규칙을 따라도 됩니다. 하지만 Zig의 명명 규칙을 알아 두면 도움이 됩니다. 표준 library부터 third-party library까지 앞으로 접할 code 대부분이 이 규칙을 따르기 때문입니다.
+compiler가 강제하는 규칙 말고는 당연히 원하는 명명 규칙을 따라도 됩니다. 하지만 Zig의 명명 규칙을 알아 두면 도움이 됩니다. 표준 library부터 외부 library까지 앞으로 접할 code 대부분이 이 규칙을 따르기 때문입니다.
 
 Zig source code는 공백 4칸으로 들여씁니다.
 

@@ -36,7 +36,7 @@ pub const User = struct {
 };
 ```
 
-짓궂은 장난이었습니다. 이 code는 compile되지 않습니다. `local variable is never mutated`라는 error가 나는데, `main`의 `user` 변수를 두고 하는 말입니다. 한 번도 변경하지 않는 변수는 `const`로 선언해야 합니다. 그런데 `levelUp`에서 `user`를 **분명히** 변경하고 있는데 왜 이럴까요? Zig compiler가 착각했다고 치고 한번 속여 봅시다. `user`를 변경한다는 사실을 compiler가 볼 수밖에 없게 만들겠습니다.
+짓궂은 장난이었습니다. 이 code는 compile되지 않습니다. `local variable is never mutated`라는 오류가 나는데, `main`의 `user` 변수를 두고 하는 말입니다. 한 번도 변경하지 않는 변수는 `const`로 선언해야 합니다. 그런데 `levelUp`에서 `user`를 **분명히** 변경하고 있는데 왜 이럴까요? Zig compiler가 착각했다고 치고 한번 속여 봅시다. `user`를 변경한다는 사실을 compiler가 볼 수밖에 없게 만들겠습니다.
 
 ```zig
 const std = @import("std");
@@ -51,7 +51,7 @@ pub fn main() void {
 	// 나머지 code는 같습니다
 ```
 
-이번에는 `levelUp`에서 `cannot assign to constant`라는 error가 납니다. 1부에서 함수 매개변수는 상수라고 했으니 `user.power += 1;`은 유효하지 않습니다. compile error를 없애려면 `levelUp` 함수를 다음과 같이 바꿀 수 있습니다.
+이번에는 `levelUp`에서 `cannot assign to constant`라는 오류가 납니다. 1부에서 함수 매개변수는 상수라고 했으니 `user.power += 1;`은 유효하지 않습니다. compile 오류를 없애려면 `levelUp` 함수를 다음과 같이 바꿀 수 있습니다.
 
 ```zig
 fn levelUp(user: User) void {
@@ -368,7 +368,7 @@ pub const User = struct {
 
 ## 재귀 구조체
 
-구조체가 재귀적이어야 할 때도 있습니다. 기존 code의 `User`에 `?User` type의 optional field `manager`를 추가해 봅시다. 그러면서 `User`를 두 개 만들어 한 명을 다른 한 명의 manager로 지정하겠습니다.
+구조체가 재귀적이어야 할 때도 있습니다. 기존 code의 `User`에 `?User` type의 optional field `manager`를 추가해 봅시다. 그러면서 `User`를 두 개 만들어 한 명을 다른 한 명의 관리자로 지정하겠습니다.
 
 ```zig
 const std = @import("std");
@@ -396,13 +396,13 @@ pub const User = struct {
 };
 ```
 
-이 code는 compile되지 않고 `type 'learning.User' depends on itself for field declared here`라는 error가 납니다. 모든 type은 compile time에 크기를 알 수 있어야 하기 때문입니다.
+이 code는 compile되지 않고 `type 'learning.User' depends on itself for field declared here`라는 오류가 납니다. 모든 type은 compile time에 크기를 알 수 있어야 하기 때문입니다.
 
 이름은 길이가 제각각일 수 있는데도 `name`을 추가할 때는 이런 문제가 없었습니다. 문제는 값의 크기가 아니라 type 자체의 크기입니다. offset으로 field에 접근하는 등 앞에서 이야기한 모든 일을 하려면 Zig가 type의 크기를 알아야 합니다. `name`은 `[]const u8` slice이고, 크기는 `len` 8byte와 `ptr` 8byte를 합친 16byte로 정해져 있습니다.
 
-optional이나 union이라면 모두 같은 문제가 생기리라 생각할 수도 있습니다. 하지만 둘 다 가능한 최대 크기가 알려져 있어서 Zig가 그 크기를 쓸 수 있습니다. 재귀 구조체에는 그런 상한이 없습니다. 한 번 재귀할 수도, 두 번 재귀할 수도, 수백만 번 재귀할 수도 있습니다. 그 횟수는 `User`마다 다르고 compile time에는 알 수 없습니다.
+optional이나 공용체라면 모두 같은 문제가 생기리라 생각할 수도 있습니다. 하지만 둘 다 가능한 최대 크기가 알려져 있어서 Zig가 그 크기를 쓸 수 있습니다. 재귀 구조체에는 그런 상한이 없습니다. 한 번 재귀할 수도, 두 번 재귀할 수도, 수백만 번 재귀할 수도 있습니다. 그 횟수는 `User`마다 다르고 compile time에는 알 수 없습니다.
 
-답은 `name`에서 이미 보았습니다. pointer를 쓰면 됩니다. pointer의 크기는 언제나 `usize`와 같습니다. 64bit platform에서는 8byte입니다. 실제 이름인 "Goku"를 `user`와 나란히 저장하지 않았듯이, pointer를 쓰면 manager가 더는 `user`의 memory layout에 묶이지 않습니다.
+답은 `name`에서 이미 보았습니다. pointer를 쓰면 됩니다. pointer의 크기는 언제나 `usize`와 같습니다. 64bit platform에서는 8byte입니다. 실제 이름인 "Goku"를 `user`와 나란히 저장하지 않았듯이, pointer를 쓰면 관리자가 더는 `user`의 memory layout에 묶이지 않습니다.
 
 ```zig
 const std = @import("std");

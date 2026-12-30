@@ -56,7 +56,7 @@ pub const User = struct {
 const User = @import("models/user.zig").User;
 ```
 
-> `User` 구조체에 `pub`을 붙이지 않았다면 `'User' is not marked 'pub'`이라는 error가 납니다.
+> `User` 구조체에 `pub`을 붙이지 않았다면 `'User' is not marked 'pub'`이라는 오류가 납니다.
 
 `models/user.zig`에서 여러 개를 내보낼 수도 있습니다. 가령 상수도 함께 내보내 봅시다.
 
@@ -78,7 +78,7 @@ const User = user.User;
 const MAX_POWER = user.MAX_POWER;
 ```
 
-여기까지 읽고 나면 궁금증이 풀리기는커녕 더 늘었을지도 모릅니다. 위 code에서 `user`는 무엇일까요? 아직 다루지는 않았지만 `const` 대신 `var`를 쓰면 어떻게 될까요? third-party library는 어떻게 쓰는지 궁금할 수도 있습니다. 모두 좋은 질문이지만, 답하려면 Zig를 좀 더 알아야 합니다. 지금은 표준 library를 import하는 법, 다른 file을 import하는 법, 정의를 내보내는 법을 배운 것으로 만족합시다.
+여기까지 읽고 나면 궁금증이 풀리기는커녕 더 늘었을지도 모릅니다. 위 code에서 `user`는 무엇일까요? 아직 다루지는 않았지만 `const` 대신 `var`를 쓰면 어떻게 될까요? 외부 library는 어떻게 쓰는지 궁금할 수도 있습니다. 모두 좋은 질문이지만, 답하려면 Zig를 좀 더 알아야 합니다. 지금은 표준 library를 import하는 법, 다른 file을 import하는 법, 정의를 내보내는 법을 배운 것으로 만족합시다.
 
 ## 주석
 
@@ -90,7 +90,7 @@ const MAX_POWER = user.MAX_POWER;
 
 Zig에는 C의 `/* ... */` 같은 여러 줄 주석이 없습니다.
 
-주석을 바탕으로 문서를 자동 생성하는 기능도 있습니다. Zig의 [표준 library 문서](https://ziglang.org/documentation/0.17.1/std/)가 바로 이 기능으로 만든 것입니다. `//!`는 최상위 문서 주석이라고 하며 file 맨 위에 쓸 수 있습니다. slash 세 개(`///`)로 시작하는 문서 주석은 선언 앞처럼 정해진 자리에만 쓸 수 있습니다. 두 문서 주석 모두 엉뚱한 자리에 쓰면 compile error가 납니다.
+주석을 바탕으로 문서를 자동 생성하는 기능도 있습니다. Zig의 [표준 library 문서](https://ziglang.org/documentation/0.17.1/std/)가 바로 이 기능으로 만든 것입니다. `//!`는 최상위 문서 주석이라고 하며 file 맨 위에 쓸 수 있습니다. slash 세 개(`///`)로 시작하는 문서 주석은 선언 앞처럼 정해진 자리에만 쓸 수 있습니다. 두 문서 주석 모두 엉뚱한 자리에 쓰면 compile 오류가 납니다.
 
 ## 함수
 
@@ -100,9 +100,9 @@ Zig에는 C의 `/* ... */` 같은 여러 줄 주석이 없습니다.
 pub fn main() void
 ```
 
-모든 실행 file에는 `main`이라는 함수가 있어야 합니다. program의 진입점이기 때문입니다. `main`의 이름을 `doIt` 같은 것으로 바꾸고 `zig run learning.zig`를 실행하면 `root source file struct 'learning' has no member named 'main'`이라는 error가 납니다.
+모든 실행 file에는 `main`이라는 함수가 있어야 합니다. program의 진입점이기 때문입니다. `main`의 이름을 `doIt` 같은 것으로 바꾸고 `zig run learning.zig`를 실행하면 `root source file struct 'learning' has no member named 'main'`이라는 오류가 납니다.
 
-> 옮긴이: macOS의 Zig 0.17.1에서는 이 message 대신 표준 library의 `start.zig`를 가리키는 엉뚱한 error가 나옵니다. 원인은 똑같이 `main`이 없는 것입니다.
+> 옮긴이: macOS의 Zig 0.17.1에서는 이 message 대신 표준 library의 `start.zig`를 가리키는 엉뚱한 오류가 나옵니다. 원인은 똑같이 `main`이 없는 것입니다.
 
 program의 진입점이라는 특별한 역할을 빼고 보면 `main`은 아주 기본적인 함수입니다. 매개변수도 없고 아무것도 반환하지 않습니다. 즉, 반환 type이 `void`입니다. 다음은 **조금** 더 흥미로운 예입니다.
 
@@ -134,7 +134,7 @@ fn add(a: i64, b: i64) i64 {
 }
 ```
 
-그러면 `a += b;`에서 `cannot assign to constant`라는 error가 납니다. 여기서 배울 중요한 사실은 함수 매개변수가 상수라는 것입니다. 나중에 더 자세히 다루겠습니다.
+그러면 `a += b;`에서 `cannot assign to constant`라는 오류가 납니다. 여기서 배울 중요한 사실은 함수 매개변수가 상수라는 것입니다. 나중에 더 자세히 다루겠습니다.
 
 가독성을 위해 Zig는 함수 overloading을 지원하지 않습니다. 즉, 매개변수의 type이나 개수만 다르게 해서 같은 이름의 함수를 여러 개 정의할 수 없습니다. 함수에 대해서는 일단 이 정도만 알면 됩니다.
 
@@ -160,7 +160,7 @@ pub const User = struct {
 };
 ```
 
-구조체를 만들 때는 **모든** field에 값이 있어야 합니다. 예를 들어 `power`에 기본값이 없던 원래 정의에서 다음과 같이 쓰면 `missing struct field: power`라는 error가 납니다.
+구조체를 만들 때는 **모든** field에 값이 있어야 합니다. 예를 들어 `power`에 기본값이 없던 원래 정의에서 다음과 같이 쓰면 `missing struct field: power`라는 오류가 납니다.
 
 ```zig
 const user = User{.name = "Goku"};
@@ -330,7 +330,7 @@ pub fn main() void {
 }
 ```
 
-`b[2] = 5;`처럼 `b`에 값을 쓰려고 하면 `cannot assign to constant`라는 compile error가 납니다. `b`의 type 때문입니다.
+`b[2] = 5;`처럼 `b`에 값을 쓰려고 하면 `cannot assign to constant`라는 compile 오류가 납니다. `b`의 type 때문입니다.
 
 이 문제를 해결하려고 다음과 같이 바꾸고 싶을지도 모릅니다.
 
@@ -339,7 +339,7 @@ pub fn main() void {
 var b = a[1..end];
 ```
 
-하지만 같은 error가 납니다. 왜 그럴까요? hint를 드리자면, `b`의 type은 무엇일까요? 더 일반적으로 말해 `b`는 무엇일까요? slice는 길이와 배열(의 일부)을 가리키는 pointer입니다. slice의 type은 언제나 무엇을 잘랐는지에 따라 정해집니다. `b`를 `const`로 선언했든 아니든 `[5]const i32`를 자른 것이므로 `b`의 type은 `[]const i32`일 수밖에 없습니다. `b`에 값을 쓰려면 `a`를 `const`에서 `var`로 바꿔야 합니다.
+하지만 같은 오류가 납니다. 왜 그럴까요? hint를 드리자면, `b`의 type은 무엇일까요? 더 일반적으로 말해 `b`는 무엇일까요? slice는 길이와 배열(의 일부)을 가리키는 pointer입니다. slice의 type은 언제나 무엇을 잘랐는지에 따라 정해집니다. `b`를 `const`로 선언했든 아니든 `[5]const i32`를 자른 것이므로 `b`의 type은 `[]const i32`일 수밖에 없습니다. `b`에 값을 쓰려면 `a`를 `const`에서 `var`로 바꿔야 합니다.
 
 ```zig
 const std = @import("std");
@@ -424,16 +424,16 @@ std.debug.print("{s}'s power is {d}\n", .{user.name, user.power});
 pub fn print(comptime fmt: []const u8, args: anytype) void {
 ```
 
-이유는 `print`가 다른 언어에서는 대개 볼 수 없는 추가 검사를 compile time에 하기 때문입니다. 어떤 검사일까요? format을 `"it's over {d}\n"`으로 바꾸고 인수는 두 개 그대로 두었다고 해 봅시다. 그러면 `unused argument in 'it's over {d}'`라는 compile error가 납니다. type도 검사합니다. format 문자열을 `"{s}'s power is {s}\n"`으로 바꾸면 `invalid format string 's' for type 'u64'`라는 error가 납니다. compile time에 format 문자열을 모른다면 이런 검사도 compile time에 할 수 없습니다. 그래서 compile time에 알려진 값을 요구하는 것입니다.
+이유는 `print`가 다른 언어에서는 대개 볼 수 없는 추가 검사를 compile time에 하기 때문입니다. 어떤 검사일까요? format을 `"it's over {d}\n"`으로 바꾸고 인수는 두 개 그대로 두었다고 해 봅시다. 그러면 `unused argument in 'it's over {d}'`라는 compile 오류가 납니다. type도 검사합니다. format 문자열을 `"{s}'s power is {s}\n"`으로 바꾸면 `invalid format string 's' for type 'u64'`라는 오류가 납니다. compile time에 format 문자열을 모른다면 이런 검사도 compile time에 할 수 없습니다. 그래서 compile time에 알려진 값을 요구하는 것입니다.
 
-`comptime`이 여러분의 coding에 바로 영향을 주는 부분이 하나 있습니다. 정수와 부동소수점 literal의 기본 type인 `comptime_int`와 `comptime_float`라는 특별한 type입니다. `var i = 0;`은 유효한 code가 아닙니다. `variable of type 'comptime_int' must be const or comptime`이라는 compile error가 납니다. `comptime` code는 compile time에 알려진 data만 다룰 수 있고, 정수와 부동소수점에서는 그런 data를 `comptime_int`와 `comptime_float`라는 특별한 type으로 구분합니다. 이 type의 값은 compile time 실행에 쓸 수 있습니다. 하지만 대부분의 시간을 compile time에 실행할 code를 짜는 데 쓰지는 않을 테니 그다지 유용한 기본값은 아닙니다. 그래서 변수에 type을 명시해야 합니다.
+`comptime`이 여러분의 coding에 바로 영향을 주는 부분이 하나 있습니다. 정수와 부동소수점 literal의 기본 type인 `comptime_int`와 `comptime_float`라는 특별한 type입니다. `var i = 0;`은 유효한 code가 아닙니다. `variable of type 'comptime_int' must be const or comptime`이라는 compile 오류가 납니다. `comptime` code는 compile time에 알려진 data만 다룰 수 있고, 정수와 부동소수점에서는 그런 data를 `comptime_int`와 `comptime_float`라는 특별한 type으로 구분합니다. 이 type의 값은 compile time 실행에 쓸 수 있습니다. 하지만 대부분의 시간을 compile time에 실행할 code를 짜는 데 쓰지는 않을 테니 그다지 유용한 기본값은 아닙니다. 그래서 변수에 type을 명시해야 합니다.
 
 ```zig
 var i: usize = 0;
 var j: f64 = 0;
 ```
 
-> 이 error는 `var`를 썼기 때문에 발생했습니다. `const`를 썼다면 error가 나지 않았을 것입니다. `comptime_int`는 **반드시** const여야 한다는 것이 이 error의 요점이니까요.
+> 이 오류는 `var`를 썼기 때문에 발생했습니다. `const`를 썼다면 오류가 나지 않았을 것입니다. `comptime_int`는 **반드시** const여야 한다는 것이 이 오류의 요점이니까요.
 
 comptime은 나중에 generic을 다룰 때 조금 더 살펴보겠습니다.
 
