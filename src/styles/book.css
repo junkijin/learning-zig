@@ -1,0 +1,331 @@
+/* 메모리 그림용. IBM Plex Mono는 한 칸이 0.6em이라 한글을 1.2em으로 키워야 정확히 두 칸이 된다 */
+@font-face {
+  font-family: 'D2Coding Grid';
+  font-display: swap;
+  size-adjust: 120%;
+  src: url('@fontsource/d2coding/files/d2coding-korean-400-normal.woff2') format('woff2');
+  unicode-range: U+3131-318E, U+AC00-D7A3;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Gruvbox light */
+  --paper: #fbf1c7; /* bg0 */
+  --code-paper: #f9f5d7; /* bg0_h */
+  --hover: #ebdbb2; /* bg1 */
+  --rule: #d5c4a1; /* bg2 */
+  --ink: #3c3836; /* fg1 */
+  --ink-soft: #665c54; /* fg3 */
+  --accent: #d65d0e; /* orange */
+
+  --measure: 42rem;
+  --nav: 13rem;
+  --note: 14rem;
+  --note-gap: 2.5rem;
+
+  /* 영문은 IBM Plex, 한글은 D2Coding. Plex에 한글이 없어서 순서만으로 나뉜다 */
+  --text-font: 'IBM Plex Sans', 'D2Coding', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --code-font: 'IBM Plex Mono', 'D2Coding', ui-monospace, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 1.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem 1.25rem 4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.85 var(--text-font);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+main {
+  max-width: var(--measure);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+/* 본문 */
+
+article {
+  display: flow-root;
+}
+
+h1,
+h2 {
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 2rem;
+  font-size: 2.125rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 4rem 0 1rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
+}
+
+p,
+pre,
+article > ol {
+  margin: 0 0 1.35rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+a:hover {
+  background: var(--hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+article > ol {
+  padding-left: 1.75rem;
+}
+
+article > ol > li::marker {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+hr {
+  width: 4rem;
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--ink-soft);
+}
+
+/* 코드 */
+
+code {
+  font-family: var(--code-font);
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.25em;
+  background: var(--code-paper);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+
+/* 메모리 그림은 세로선이 이어져 보여야 한다 */
+pre[data-language='text'] {
+  line-height: 1.35;
+}
+
+pre[data-language='text'] code {
+  font-family: 'IBM Plex Mono', 'D2Coding Grid', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* 곁가지 이야기: 좁은 화면에서는 본문 사이에, 넓은 화면에서는 여백에 놓는다 */
+
+blockquote {
+  margin: 0 0 1.35rem;
+  padding: 0.9rem 0;
+  border-block: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+blockquote p {
+  margin: 0;
+}
+
+/* 목차와 장 넘김 */
+
+nav a {
+  text-decoration: none;
+}
+
+.contents {
+  max-width: var(--measure);
+  margin: 0 auto 2.5rem;
+}
+
+.book-title {
+  font-weight: 700;
+}
+
+.contents ol,
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents > ol {
+  display: none;
+}
+
+.turn {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+
+.turn [rel='next'] {
+  margin-left: auto;
+}
+
+.turn span {
+  margin-right: 0.35rem;
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+footer {
+  margin-top: 2.5rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+footer p {
+  margin-bottom: 0.5rem;
+}
+
+/* 표지 */
+
+.cover h1 {
+  margin-bottom: 0.25rem;
+  font-size: 2.75rem;
+}
+
+.byline {
+  margin-bottom: 2.5rem;
+  color: var(--ink-soft);
+}
+
+.cover footer {
+  margin-top: 4rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 62rem) {
+  body {
+    padding-block: 4rem 6rem;
+  }
+
+  body:not(.cover) {
+    display: grid;
+    grid-template-columns: var(--nav) minmax(0, var(--measure));
+    justify-content: center;
+    column-gap: 4rem;
+  }
+
+  main {
+    margin-inline: 0;
+  }
+
+  .cover main {
+    margin-inline: auto;
+  }
+
+  .contents {
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+    max-height: calc(100vh - 5rem);
+    margin: 0;
+    overflow-y: auto;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .contents > ol {
+    display: block;
+    margin-top: 1.25rem;
+    padding-left: 1.25rem;
+    list-style: decimal;
+  }
+
+  .contents > ol > li::marker {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contents > ol > li {
+    margin-bottom: 0.4rem;
+  }
+
+  .contents [aria-current] {
+    font-weight: 700;
+  }
+
+  .contents ul {
+    margin: 0.35rem 0 0.9rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid var(--rule);
+    font-size: 0.875rem;
+  }
+
+  .contents ul a {
+    color: var(--ink-soft);
+  }
+
+  .contents ul li {
+    margin-bottom: 0.2rem;
+  }
+}
+
+@media (min-width: 82rem) {
+  body:not(.cover) {
+    grid-template-columns: var(--nav) minmax(0, var(--measure)) var(--note);
+    column-gap: var(--note-gap);
+  }
+
+  body:not(.cover) blockquote {
+    float: right;
+    clear: right;
+    width: var(--note);
+    margin: 0.35rem calc(-1 * (var(--note) + var(--note-gap))) 1.5rem 0;
+    padding: 0.6rem 0 0;
+    border-bottom: 0;
+    font-size: 0.84375rem;
+    line-height: 1.7;
+  }
+
+  /* 절 끝에 있는 곁글은 다음 절이 아니라 앞 문단 옆에 놓는다 */
+  body:not(.cover) blockquote:has(+ h2, + hr) {
+    margin-top: -6.5rem;
+  }
+}
