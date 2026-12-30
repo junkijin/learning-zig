@@ -19,16 +19,13 @@
    *            (이혜원 외, 2019). D2Coding의 글자 사이 빈틈 0.193em에서는 -0.048em까지다.
    * 행간       156·180·190% 중 180%가 가장 잘 읽혔다 (한국외대 석사 논문, 2022).
    *            KRDS와 WCAG 1.4.8의 최솟값은 150%이다.
-   * 글줄 길이  WCAG 1.4.8은 한중일 글자를 40자 이하로 권하고, 10·30·50자 비교에서는
-   *            50자가 가장 빨랐다 (신종현·박민용, 2003). 33rem이면 대개 40자, 최대 45자다.
    */
   --small: 0.97rem;
   --tracking: -0.04em;
   --word-gap: -0.16em; /* 0.5em인 공백을 자간과 합쳐 0.3em으로 줄인다 */
   --leading: 1.8;
-  --line: 33rem;
 
-  --measure: 42.5rem; /* 코드 블록까지 포함한 폭. 코드가 81칸 들어간다 */
+  --measure: 42.5rem; /* 본문 폭. 코드가 81칸 들어간다 */
   --nav: 13rem;
 
   /* 영문 0.5em, 한글 1em인 고정폭 글꼴이라 메모리 그림의 칸이 저절로 맞는다 */
@@ -96,11 +93,6 @@ article > ol {
   word-spacing: -0.2em;
 }
 
-article > :is(p, ol),
-footer {
-  max-width: var(--line);
-}
-
 a {
   color: inherit;
   text-decoration: underline;
@@ -165,7 +157,6 @@ pre[data-language='text'] {
 /* 곁가지 이야기 */
 
 blockquote {
-  max-width: var(--line);
   margin: 0 0 1.5rem;
   padding: 0.9rem 0;
   border-block: 1px solid var(--rule);
@@ -269,7 +260,6 @@ footer p {
   }
 
   .cover main {
-    max-width: var(--line);
     margin-inline: auto;
   }
 
