@@ -241,7 +241,7 @@ const say = try allocator.print("It's over {d}!!!", .{user.power});
 defer allocator.free(say);
 ```
 
-> `print`는 Zig 0.17에서 할당자의 method가 됐습니다. 그전에는 `std.fmt.allocPrint(allocator, ...)`라고 썼으며, 이 함수는 이제 폐기 예정(deprecated)입니다.
+> `print`는 Zig 0.17에서 할당자의 method가 됐습니다. 그전에는 `std.fmt.allocPrint(allocator, ...)`라고 썼으며, 이 함수는 이제 deprecated되었습니다.
 
 다른 방식은 `init`에 할당자를 넘기고 객체가 내부에서 쓰는 것입니다. 앞에서 본 `Game` 구조체가 이 방식입니다. 객체에 할당자를 주기는 했지만 어느 method를 호출할 때 실제로 할당하는지는 알 수 없으므로 덜 명시적입니다. 이 방식은 오래 살아 있는 객체에 더 실용적입니다.
 
@@ -284,9 +284,9 @@ pub fn main(init: std.process.Init) !void {
 
 `SafeAllocator`를 만들고, 여기서 `std.mem.Allocator`를 얻어 HTTP server의 `init` 함수에 넘깁니다. 더 복잡한 project라면 `allocator`를 code의 여러 부분에 넘기고, 각 부분은 다시 자신의 함수, 객체, 의존성에 넘길 것입니다.
 
-> Zig 0.16까지는 이 자리에 `DebugAllocator`를 썼고, 그보다 전에는 이름이 `GeneralPurposeAllocator`였습니다. 아직도 이 이름들이 쓰이는 것을 볼 수 있고, 변수 이름이 `gpa`인 것도 그 때문입니다. `DebugAllocator`는 0.17에도 남아 있지만 폐기 예정(deprecated)입니다.
+> Zig 0.16까지는 이 자리에 `DebugAllocator`를 썼고, 그보다 전에는 이름이 `GeneralPurposeAllocator`였습니다. 아직도 이 이름들이 쓰이는 것을 볼 수 있고, 변수 이름이 `gpa`인 것도 그 때문입니다. `DebugAllocator`는 0.17에도 남아 있지만 deprecated되었습니다.
 
-`gpa`를 만드는 문법이 조금 이상해 보일 수 있습니다. `.init` 앞에는 왜 아무것도 없을까요? 이것은 선언 literal(declaration literal)입니다. 변수의 type을 `std.heap.SafeAllocator`로 명시했으므로 Zig는 그 type 안에서 `init`이라는 선언을 찾습니다. 다음과 같이 더 명시적으로 쓰면 해독하기 쉬울 것입니다.
+`gpa`를 만드는 문법이 조금 이상해 보일 수 있습니다. `.init` 앞에는 왜 아무것도 없을까요? 이것은 declaration literal입니다. 변수의 type을 `std.heap.SafeAllocator`로 명시했으므로 Zig는 그 type 안에서 `init`이라는 선언을 찾습니다. 다음과 같이 더 명시적으로 쓰면 해독하기 쉬울 것입니다.
 
 ```zig
 var gpa: std.heap.SafeAllocator = .init(std.heap.page_allocator, .{});
@@ -296,7 +296,7 @@ var gpa: std.heap.SafeAllocator = .init(std.heap.page_allocator, .{});
 var gpa = std.heap.SafeAllocator.init(std.heap.page_allocator, .{});
 ```
 
-선언 literal의 이름이 언제나 `init`인 것은 아닙니다. type에 따라 이름이 다르거나 여러 개일 수 있습니다. 예를 들어 8장에서 볼 `ArrayList`는 `.empty` 선언 literal로 초기화합니다.
+declaration literal의 이름이 언제나 `init`인 것은 아닙니다. type에 따라 이름이 다르거나 여러 개일 수 있습니다. 예를 들어 8장에서 볼 `ArrayList`는 `.empty` declaration literal로 초기화합니다.
 
 `init`의 첫 번째 인수는 `SafeAllocator`가 실제로 memory를 얻어 올 할당자입니다. 여기서 쓴 `std.heap.page_allocator`는 OS에 memory를 직접 요청합니다. 할당자가 다른 할당자를 감싸는 것은 흔한 일이며, 잠시 뒤에 또 보게 됩니다.
 

@@ -4,7 +4,7 @@ order: 5
 source: https://www.openmymind.net/learning_zig/stack_memory/
 ---
 
-pointer를 파고들면서 변수, data, memory가 어떤 관계인지 알 수 있었습니다. memory가 어떤 모습인지는 감을 잡아 가고 있지만, data를, 나아가 memory를 어떻게 관리하는지는 아직 이야기하지 않았습니다. 잠깐 실행되는 간단한 script라면 상관없을 것입니다. laptop에도 32GB memory가 들어가는 시대이니, program을 시작해 file을 읽고 HTTP 응답을 parsing하느라 RAM을 수백 megabyte 쓰고, 멋진 일을 한 다음 종료하면 그만입니다. program이 종료되면 OS는 그 program에 준 memory를 이제 다른 곳에 써도 된다는 것을 압니다.
+pointer를 파고들면서 변수, data, memory가 어떤 관계인지 알 수 있었습니다. memory가 어떤 모습인지는 감을 잡아 가고 있지만, data를, 나아가 memory를 어떻게 관리하는지는 아직 이야기하지 않았습니다. 잠깐 실행되는 간단한 script라면 상관없을 것입니다. 노트북에도 32GB memory가 들어가는 시대이니, program을 시작해 file을 읽고 HTTP 응답을 parsing하느라 RAM을 수백 megabyte 쓰고, 멋진 일을 한 다음 종료하면 그만입니다. program이 종료되면 OS는 그 program에 준 memory를 이제 다른 곳에 써도 된다는 것을 압니다.
 
 하지만 며칠, 몇 달, 심지어 몇 년씩 실행되는 program이라면 memory는 한정된 귀중한 자원이고, 같은 computer에서 실행되는 다른 process도 탐낼 만합니다. program이 종료될 때까지 memory 해제를 미룰 수는 없습니다. 더는 쓰지 않는 data를 찾아 memory를 해제하는 것이 바로 garbage collector의 주된 일입니다. Zig에서는 여러분이 garbage collector입니다.
 

@@ -417,14 +417,14 @@ std.debug.print("{s}'s power is {d}\n", .{user.name, user.power});
 
 첫 번째는 compile time 실행, 즉 `comptime`입니다. Zig metaprogramming의 핵심으로, 이름 그대로 code를 runtime이 아니라 compile time에 실행하는 것입니다. 이 글에서는 `comptime`으로 할 수 있는 일을 겉핥기만 하겠지만, `comptime`은 늘 곁에 있습니다.
 
-위의 code 어디에 compile time 실행이 필요한지 궁금할 수 있습니다. `print` 함수의 정의를 보면 첫 번째 매개변수인 문자열 format을 compile time에 알 수 있어야 합니다.
+위의 code 어디에 compile time 실행이 필요한지 궁금할 수 있습니다. `print` 함수의 정의를 보면 첫 번째 매개변수인 format 문자열을 compile time에 알 수 있어야 합니다.
 
 ```zig
 // "fmt" 변수 앞의 "comptime"에 주목하세요
 pub fn print(comptime fmt: []const u8, args: anytype) void {
 ```
 
-이유는 `print`가 다른 언어에서는 대개 볼 수 없는 추가 검사를 compile time에 하기 때문입니다. 어떤 검사일까요? format을 `"it's over {d}\n"`으로 바꾸고 인수는 두 개 그대로 두었다고 해 봅시다. 그러면 `unused argument in 'it's over {d}'`라는 compile error가 납니다. type도 검사합니다. format 문자열을 `"{s}'s power is {s}\n"`으로 바꾸면 `invalid format string 's' for type 'u64'`라는 error가 납니다. compile time에 문자열 format을 모른다면 이런 검사도 compile time에 할 수 없습니다. 그래서 compile time에 알려진 값을 요구하는 것입니다.
+이유는 `print`가 다른 언어에서는 대개 볼 수 없는 추가 검사를 compile time에 하기 때문입니다. 어떤 검사일까요? format을 `"it's over {d}\n"`으로 바꾸고 인수는 두 개 그대로 두었다고 해 봅시다. 그러면 `unused argument in 'it's over {d}'`라는 compile error가 납니다. type도 검사합니다. format 문자열을 `"{s}'s power is {s}\n"`으로 바꾸면 `invalid format string 's' for type 'u64'`라는 error가 납니다. compile time에 format 문자열을 모른다면 이런 검사도 compile time에 할 수 없습니다. 그래서 compile time에 알려진 값을 요구하는 것입니다.
 
 `comptime`이 여러분의 coding에 바로 영향을 주는 부분이 하나 있습니다. 정수와 부동소수점 literal의 기본 type인 `comptime_int`와 `comptime_float`라는 특별한 type입니다. `var i = 0;`은 유효한 code가 아닙니다. `variable of type 'comptime_int' must be const or comptime`이라는 compile error가 납니다. `comptime` code는 compile time에 알려진 data만 다룰 수 있고, 정수와 부동소수점에서는 그런 data를 `comptime_int`와 `comptime_float`라는 특별한 type으로 구분합니다. 이 type의 값은 compile time 실행에 쓸 수 있습니다. 하지만 대부분의 시간을 compile time에 실행할 code를 짜는 데 쓰지는 않을 테니 그다지 유용한 기본값은 아닙니다. 그래서 변수에 type을 명시해야 합니다.
 
@@ -453,6 +453,6 @@ pub fn main() void {
 .{ .year = 2023, .month = 8 }
 ```
 
-여기서는 익명 구조체에 `year`와 `month`라는 field 이름을 붙였습니다. 원래 code에서는 이름을 붙이지 않았습니다. 그러면 "0", "1", "2" 같은 field 이름이 자동으로 생깁니다. 둘 다 익명 구조체 literal이지만, field 이름이 없는 것은 흔히 **tuple**이라고 부릅니다. `print` 함수는 tuple을 받아서 문자열 format에 나오는 순서에 맞는 인수를 찾아 씁니다.
+여기서는 익명 구조체에 `year`와 `month`라는 field 이름을 붙였습니다. 원래 code에서는 이름을 붙이지 않았습니다. 그러면 "0", "1", "2" 같은 field 이름이 자동으로 생깁니다. 둘 다 익명 구조체 literal이지만, field 이름이 없는 것은 흔히 **tuple**이라고 부릅니다. `print` 함수는 tuple을 받아서 format 문자열에 나오는 순서에 맞는 인수를 찾아 씁니다.
 
 Zig에는 함수 overloading도 없고 가변 인수 함수(인수를 임의 개수만큼 받는 함수)도 없습니다. 대신 전달된 type에 맞춰 특화된 함수를 만들어 내는 compiler가 있습니다. compiler가 직접 추론하고 만들어 낸 type도 예외가 아닙니다.

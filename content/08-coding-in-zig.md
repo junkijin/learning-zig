@@ -197,7 +197,7 @@ try lookup.put(owned_name, .{.power = i});
 
 `lookup.deinit`을 호출하면 key와 값도 알아서 해제될 것이라고 생각했을지도 모릅니다. 하지만 `StringHashMap`이 모든 경우에 쓸 수 있는 만능 해결책은 없습니다. 첫째, key가 해제할 수 없는 문자열 literal일 수 있습니다. 둘째, 다른 할당자로 만들었을 수도 있습니다. 마지막으로 더 고급 사례이지만, hash map이 key를 소유하지 않는 것이 정당한 경우도 있습니다.
 
-유일한 해결책은 key를 직접 해제하는 것입니다. 이쯤이면 `UserLookup` type을 따로 만들고 `deinit` 함수에 이 정리 logic을 encapsulate하는 것이 합리적이겠지만, 여기서는 그냥 지저분하게 두겠습니다.
+유일한 해결책은 key를 직접 해제하는 것입니다. 이쯤이면 `UserLookup` type을 따로 만들고 `deinit` 함수에 이 정리 logic을 캡슐화하는 것이 합리적이겠지만, 여기서는 그냥 지저분하게 두겠습니다.
 
 ```zig
 // 기존 code:
@@ -214,7 +214,7 @@ defer {
 
 block과 함께 쓴 `defer`는 여기서 처음 나왔습니다. 이 `defer`는 key를 하나씩 해제한 다음 `lookup`을 정리합니다. key만 순회하려고 `keyIterator`를 썼습니다. iterator가 돌려주는 값은 hash map에 있는 key를 가리키는 pointer인 `*[]const u8`입니다. `dupe`로 할당한 것은 실제 값이므로 그것을 해제하기 위해 `.*`로 역참조합니다.
 
-dangling pointer와 memory 관리 이야기는 정말로 여기까지입니다. 지금까지 이야기한 내용이 아직 불분명하거나 너무 추상적으로 느껴질 수도 있습니다. 직접 풀어야 할 구체적인 문제가 생겼을 때 다시 읽어도 괜찮습니다. 다만 간단하지 않은 program을 작성할 생각이라면 거의 틀림없이 익혀야 할 내용입니다. 마음이 내킬 때 입력 loop 예제를 가지고 이것저것 시도해 보기를 권합니다. 우리가 해야 했던 memory 관리를 모두 encapsulate하는 `UserLookup` type을 만들어 보세요. 값을 `User` 대신 `*User`로 바꿔 사용자를 heap에 만들고, key를 해제한 것처럼 해제해 보세요. `std.testing.allocator`를 써서 새 구조체의 test를 작성하고 memory 누수가 없는지 확인해 보세요.
+dangling pointer와 memory 관리 이야기는 정말로 여기까지입니다. 지금까지 이야기한 내용이 아직 불분명하거나 너무 추상적으로 느껴질 수도 있습니다. 직접 풀어야 할 구체적인 문제가 생겼을 때 다시 읽어도 괜찮습니다. 다만 간단하지 않은 program을 작성할 생각이라면 거의 틀림없이 익혀야 할 내용입니다. 마음이 내킬 때 입력 loop 예제를 가지고 이것저것 시도해 보기를 권합니다. 우리가 해야 했던 memory 관리를 모두 캡슐화하는 `UserLookup` type을 만들어 보세요. 값을 `User` 대신 `*User`로 바꿔 사용자를 heap에 만들고, key를 해제한 것처럼 해제해 보세요. `std.testing.allocator`를 써서 새 구조체의 test를 작성하고 memory 누수가 없는지 확인해 보세요.
 
 ## ArrayList
 

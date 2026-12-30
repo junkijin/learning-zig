@@ -376,11 +376,11 @@ std.debug.print("{s}\n" , .{msg});
 
 위 code는 20byte짜리 배열을 만들지만 그 memory를 초기화하지는 않습니다.
 
-> `std.mem.print`는 Zig 0.17에서 새로 생긴 이름입니다. 예전 이름인 `std.fmt.bufPrint`도 아직 쓸 수 있지만 폐기 예정(deprecated)입니다.
+> `std.mem.print`는 Zig 0.17에서 새로 생긴 이름입니다. 예전 이름인 `std.fmt.bufPrint`도 아직 쓸 수 있지만 deprecated되었습니다.
 
 ## Errors
 
-Zig의 error 처리 기능은 단순하고 실용적입니다. 모든 것은 error 집합(error set)에서 시작합니다. error 집합은 열거형과 생김새도 동작도 비슷합니다.
+Zig의 error 처리 기능은 단순하고 실용적입니다. 모든 것은 error set에서 시작합니다. error set은 열거형과 생김새도 동작도 비슷합니다.
 
 ```zig
 // 1부의 구조체처럼 OpenError에도 "pub"을 붙이면
@@ -412,13 +412,13 @@ pub fn main() OpenError!void {
 }
 ```
 
-이것을 error union type이라고 합니다. 함수가 `OpenError` error 또는 `void`(아무것도 아님)를 반환할 수 있다는 뜻입니다. 지금까지는 모든 것을 명시했습니다. 함수가 반환할 수 있는 error의 집합을 만들고, 그 error 집합을 함수의 반환 type인 error union에 썼습니다. 하지만 Zig는 error와 관련해 몇 가지 깔끔한 재주를 숨기고 있습니다. 첫째, error union을 `error 집합!반환 type`으로 쓰는 대신 `!반환 type`으로 쓰면 Zig가 error 집합을 추론합니다. 그래서 `main`을 다음과 같이 정의할 수 있고, 아마 실제로도 이렇게 쓸 것입니다.
+이것을 error union type이라고 합니다. 함수가 `OpenError` error 또는 `void`(아무것도 아님)를 반환할 수 있다는 뜻입니다. 지금까지는 모든 것을 명시했습니다. 함수가 반환할 수 있는 error의 집합을 만들고, 그 error set을 함수의 반환 type인 error union에 썼습니다. 하지만 Zig는 error와 관련해 몇 가지 깔끔한 재주를 숨기고 있습니다. 첫째, error union을 `error set!반환 type`으로 쓰는 대신 `!반환 type`으로 쓰면 Zig가 error set을 추론합니다. 그래서 `main`을 다음과 같이 정의할 수 있고, 아마 실제로도 이렇게 쓸 것입니다.
 
 ```zig
 pub fn main() !void
 ```
 
-둘째, Zig는 error 집합을 암묵적으로 만들어 줄 수 있습니다. error 집합을 직접 만드는 대신 다음과 같이 쓸 수 있습니다.
+둘째, Zig는 error set을 암묵적으로 만들어 줄 수 있습니다. error set을 직접 만드는 대신 다음과 같이 쓸 수 있습니다.
 
 ```zig
 pub fn main() !void {
@@ -426,7 +426,7 @@ pub fn main() !void {
 }
 ```
 
-모든 것을 명시한 방식과 암묵적인 방식이 완전히 같지는 않습니다. 예를 들어 암묵적인 error 집합을 쓰는 함수를 참조하려면 특별한 `anyerror` type을 써야 합니다. library 개발자라면 code가 곧 문서가 된다는 점에서 명시적인 방식에 장점을 느낄 수도 있습니다. 그래도 저는 암묵적인 error 집합과 추론된 error union 모두 실용적이라고 생각하며, 둘 다 많이 씁니다.
+모든 것을 명시한 방식과 암묵적인 방식이 완전히 같지는 않습니다. 예를 들어 암묵적인 error set을 쓰는 함수를 참조하려면 특별한 `anyerror` type을 써야 합니다. library 개발자라면 code가 곧 문서가 된다는 점에서 명시적인 방식에 장점을 느낄 수도 있습니다. 그래도 저는 암묵적인 error set과 추론된 error union 모두 실용적이라고 생각하며, 둘 다 많이 씁니다.
 
 error union의 진짜 가치는 언어에 내장된 `catch`와 `try`에 있습니다. error union을 반환하는 함수를 호출할 때는 `catch` 절을 붙일 수 있습니다. 가령 HTTP server library에 이런 code가 있을 수 있습니다.
 
@@ -475,13 +475,13 @@ try action(req, res);
 
 **error는 반드시 처리해야 하므로** `try`가 특히 유용합니다. 대개는 `try`나 `catch`로 처리하게 될 것입니다.
 
-> Go 개발자라면 `if err != nil { return err }`보다 `try`가 typing할 글자 수가 적다는 점을 알아챘을 것입니다.
+> Go 개발자라면 `if err != nil { return err }`보다 `try`가 입력할 글자 수가 적다는 점을 알아챘을 것입니다.
 
 대부분은 `try`와 `catch`를 쓰겠지만, optional type과 마찬가지로 `if`와 `while`도 error union을 지원합니다. `while`에서는 조건이 error를 반환하면 `else` 절이 실행됩니다.
 
-모든 error를 담을 수 있는 `anyerror`라는 특별한 type도 있습니다. 함수의 반환 type을 `!TYPE` 대신 `anyerror!TYPE`으로 정의할 수도 있지만 둘은 같지 않습니다. 추론된 error 집합은 함수가 반환할 수 있는 error를 바탕으로 만들어집니다. 반면 `anyerror`는 전역 error 집합으로, program에 있는 모든 error 집합의 상위 집합입니다. 따라서 함수 signature에 `anyerror`를 쓰면 실제로는 반환하지 않는 error까지 반환할 수 있다고 알리는 셈이 되기 쉽습니다. `anyerror`는 어떤 error든 다룰 수 있는 함수 매개변수나 구조체 field에 씁니다(logging library를 떠올려 보세요).
+모든 error를 담을 수 있는 `anyerror`라는 특별한 type도 있습니다. 함수의 반환 type을 `!TYPE` 대신 `anyerror!TYPE`으로 정의할 수도 있지만 둘은 같지 않습니다. 추론된 error set은 함수가 반환할 수 있는 error를 바탕으로 만들어집니다. 반면 `anyerror`는 전역 error set으로, program에 있는 모든 error set의 상위 집합입니다. 따라서 함수 signature에 `anyerror`를 쓰면 실제로는 반환하지 않는 error까지 반환할 수 있다고 알리는 셈이 되기 쉽습니다. `anyerror`는 어떤 error든 다룰 수 있는 함수 매개변수나 구조체 field에 씁니다(logging library를 떠올려 보세요).
 
-함수가 optional type의 error union을 반환하는 일도 드물지 않습니다. error 집합을 추론하게 하면 다음과 같은 모습입니다.
+함수가 optional type의 error union을 반환하는 일도 드물지 않습니다. error set을 추론하게 하면 다음과 같은 모습입니다.
 
 ```zig
 // 마지막으로 저장한 game을 불러옵니다
